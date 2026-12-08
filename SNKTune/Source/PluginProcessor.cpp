@@ -3,6 +3,7 @@
 */
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "SNKLog.h"
 
 SNKTuneProcessor::SNKTuneProcessor()
     : AudioProcessor (BusesProperties()
@@ -10,7 +11,12 @@ SNKTuneProcessor::SNKTuneProcessor()
                         .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "SNKTune", createLayout())
 {
+    snklog::write (juce::String ("---- SNK Tune ") + JucePlugin_VersionString + " caricato in: "
+                   + juce::PluginHostType().getHostDescription()
+                   + " | " + juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFileName());
 }
+
+SNKTuneProcessor::~SNKTuneProcessor() { snklog::write ("plugin chiuso"); }
 
 juce::AudioProcessorValueTreeState::ParameterLayout SNKTuneProcessor::createLayout()
 {
@@ -50,17 +56,23 @@ bool SNKTuneProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 void SNKTuneProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     // alcuni host chiamano prepare con valori non ancora validi
+    snklog::write ("prepareToPlay sr=" + juce::String (sampleRate) + " block=" + juce::String (samplesPerBlock)
+                   + " in=" + juce::String (getTotalNumInputChannels()) + " out=" + juce::String (getTotalNumOutputChannels()));
     if (! (sampleRate >= 8000.0 && sampleRate <= 768000.0)) sampleRate = 44100.0;
     samplesPerBlock = juce::jmax (16, samplesPerBlock);
     tuner.prepare (sampleRate, juce::jmax (2, getTotalNumOutputChannels()));
     prepared = true;
     setLatencySamples (tuner.getLatency());
     work.setSize (2, samplesPerBlock);
+    snklog::write ("prepareToPlay ok, latenza " + juce::String (tuner.getLatency()));
 }
 
 void SNKTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
+    static snklog::Once logProc;
+    logProc ("processBlock n=" + juce::String (buffer.getNumSamples()) + " ch=" + juce::String (buffer.getNumChannels())
+             + " prepared=" + juce::String ((int) prepared));
     const int numCh = juce::jmin (buffer.getNumChannels(), getTotalNumInputChannels());
     for (int c = numCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
     if (numCh == 0 || ! prepared) return;
@@ -124,7 +136,13 @@ void SNKTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     }
 }
 
-juce::AudioProcessorEditor* SNKTuneProcessor::createEditor() { return new SNKTuneEditor (*this); }
+juce::AudioProcessorEditor* SNKTuneProcessor::createEditor()
+{
+    snklog::write ("apertura finestra...");
+    auto* e = new SNKTuneEditor (*this);
+    snklog::write ("finestra creata");
+    return e;
+}
 
 void SNKTuneProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
@@ -133,6 +151,7 @@ void SNKTuneProcessor::getStateInformation (juce::MemoryBlock& destData)
 
 void SNKTuneProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
+    snklog::write ("setStateInformation " + juce::String (sizeInBytes) + " byte");
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
             apvts.replaceState (juce::ValueTree::fromXml (*xml));

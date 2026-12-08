@@ -12,7 +12,7 @@ class SNKTuneProcessor : public juce::AudioProcessor
 {
 public:
     SNKTuneProcessor();
-    ~SNKTuneProcessor() override = default;
+    ~SNKTuneProcessor() override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}

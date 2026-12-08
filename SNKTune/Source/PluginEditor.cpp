@@ -2,6 +2,7 @@
     SNK Tune - (c) SNK Projects
 */
 #include "PluginEditor.h"
+#include "SNKLog.h"
 
 using namespace juce;
 using snkui::snkFont;
@@ -201,6 +202,7 @@ static void setupCombo (ComboBox& c, Label& l, const String& name, const StringA
 
 SNKTuneEditor::SNKTuneEditor (SNKTuneProcessor& p) : AudioProcessorEditor (p), proc (p), graph (p)
 {
+    snklog::write ("editor: costruzione");
     setLookAndFeel (&lnf);
     addAndMakeVisible (graph);
 
@@ -253,9 +255,10 @@ SNKTuneEditor::SNKTuneEditor (SNKTuneProcessor& p) : AudioProcessorEditor (p), p
 
     setSize (860, 556);
     startTimerHz (30);
+    snklog::write ("editor: costruito");
 }
 
-SNKTuneEditor::~SNKTuneEditor() { setLookAndFeel (nullptr); }
+SNKTuneEditor::~SNKTuneEditor() { snklog::write ("editor: chiuso"); stopTimer(); setLookAndFeel (nullptr); }
 
 void SNKTuneEditor::applyPreset (float sp, float am)
 {
@@ -265,6 +268,7 @@ void SNKTuneEditor::applyPreset (float sp, float am)
 
 void SNKTuneEditor::timerCallback()
 {
+    static snklog::Once lg; lg ("editor: timer");
     graph.update();
     level = jmax (proc.inputLevel.load(), level * 0.85f);
     activeBtn.setButtonText (activeBtn.getToggleState() ? "AUTOTUNE ATTIVO" : "BYPASS  -  ORIGINALE");
@@ -283,6 +287,8 @@ void SNKTuneEditor::timerCallback()
 
 void SNKTuneEditor::paint (Graphics& g)
 {
+    static snklog::Once lg; lg ("editor: disegno " + String (getWidth()) + "x" + String (getHeight())
+                                + " scala " + String (Component::getApproximateScaleFactorForComponent (this)));
     using namespace snkui;
     g.fillAll (bg);
     auto b = getLocalBounds();
@@ -386,6 +392,7 @@ void SNKTuneEditor::paint (Graphics& g)
 
 void SNKTuneEditor::resized()
 {
+    static snklog::Once lg; lg ("editor: resized " + String (getWidth()) + "x" + String (getHeight()));
     auto b = getLocalBounds().reduced (22, 0);
     auto head = b.removeFromTop (70);
     b.removeFromTop (18);
