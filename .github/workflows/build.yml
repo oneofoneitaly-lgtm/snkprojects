@@ -21,7 +21,7 @@ jobs:
         run: cmake -S . -B build -A x64 -DSNK_VERSION=${{ env.VERSION }}
 
       - name: Compila plugin
-        run: cmake --build build --config Release --target SNKTune_VST3 SNKVocalChain_VST3 SNKReverbDelay_VST3 --parallel
+        run: cmake --build build --config Release --target SNKTune_VST3 SNKVocalChain_VST3 SNKReverbDelay_VST3 SNKMaster_VST3 SNKVocalFx_VST3 SNKClipper_VST3 SNKPitch_VST3 SNKGateClean_VST3 --parallel
 
       # test come una DAW: carica ogni plugin, apre l'interfaccia, elabora audio
       - name: Test pluginval
@@ -33,7 +33,12 @@ jobs:
           $bundles = @(
             "build/SNKTune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3",
             "build/SNKVocalChain/SNKVocalChain_artefacts/Release/VST3/SNK Vocal Chain.vst3",
-            "build/SNKReverbDelay/SNKReverbDelay_artefacts/Release/VST3/SNK Reverb Delay.vst3")
+            "build/SNKReverbDelay/SNKReverbDelay_artefacts/Release/VST3/SNK Reverb Delay.vst3",
+            "build/SNKMaster/SNKMaster_artefacts/Release/VST3/SNK Master.vst3",
+            "build/SNKVocalFx/SNKVocalFx_artefacts/Release/VST3/SNK Vocal Fx.vst3",
+            "build/SNKClipper/SNKClipper_artefacts/Release/VST3/SNK Clipper.vst3",
+            "build/SNKPitch/SNKPitch_artefacts/Release/VST3/SNK Pitch.vst3",
+            "build/SNKGateClean/SNKGateClean_artefacts/Release/VST3/SNK Gate Clean.vst3")
           foreach ($b in $bundles) {
             $bundle = (Resolve-Path $b).Path
             Write-Output "=== pluginval: $bundle"
@@ -51,7 +56,12 @@ jobs:
           $list = @(
             @{ b = "build/SNKTune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3"; z = "SNKTune-VST3-win64.zip" },
             @{ b = "build/SNKVocalChain/SNKVocalChain_artefacts/Release/VST3/SNK Vocal Chain.vst3"; z = "SNKVocalChain-VST3-win64.zip" },
-            @{ b = "build/SNKReverbDelay/SNKReverbDelay_artefacts/Release/VST3/SNK Reverb Delay.vst3"; z = "SNKReverbDelay-VST3-win64.zip" })
+            @{ b = "build/SNKReverbDelay/SNKReverbDelay_artefacts/Release/VST3/SNK Reverb Delay.vst3"; z = "SNKReverbDelay-VST3-win64.zip" },
+            @{ b = "build/SNKMaster/SNKMaster_artefacts/Release/VST3/SNK Master.vst3"; z = "SNKMaster-VST3-win64.zip" },
+            @{ b = "build/SNKVocalFx/SNKVocalFx_artefacts/Release/VST3/SNK Vocal Fx.vst3"; z = "SNKVocalFx-VST3-win64.zip" },
+            @{ b = "build/SNKClipper/SNKClipper_artefacts/Release/VST3/SNK Clipper.vst3"; z = "SNKClipper-VST3-win64.zip" },
+            @{ b = "build/SNKPitch/SNKPitch_artefacts/Release/VST3/SNK Pitch.vst3"; z = "SNKPitch-VST3-win64.zip" },
+            @{ b = "build/SNKGateClean/SNKGateClean_artefacts/Release/VST3/SNK Gate Clean.vst3"; z = "SNKGateClean-VST3-win64.zip" })
           foreach ($p in $list) {
             if (!(Test-Path $p.b)) { throw "VST3 non trovato: $($p.b)" }
             Compress-Archive -Path $p.b -DestinationPath $p.z -Force
@@ -110,7 +120,17 @@ jobs:
             SNKTune-VST3-win64.zip
             SNKVocalChain-VST3-win64.zip
             SNKReverbDelay-VST3-win64.zip
+            SNKMaster-VST3-win64.zip
+            SNKVocalFx-VST3-win64.zip
+            SNKClipper-VST3-win64.zip
+            SNKPitch-VST3-win64.zip
+            SNKGateClean-VST3-win64.zip
             catalog.json
             Launcher/Assets/plugins/snk-tune.png
             Launcher/Assets/plugins/snk-vocal-chain.png
             Launcher/Assets/plugins/snk-reverb-delay.png
+            Launcher/Assets/plugins/snk-master.png
+            Launcher/Assets/plugins/snk-vocal-fx.png
+            Launcher/Assets/plugins/snk-clipper.png
+            Launcher/Assets/plugins/snk-pitch.png
+            Launcher/Assets/plugins/snk-gate-clean.png

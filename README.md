@@ -47,3 +47,33 @@ che abbassa gli effetti mentre si canta. Preset Slap, Trap, Melodica, Ambient, S
 - `.github/workflows/build.yml` – compila tutto e pubblica la release a ogni push
 
 © SNK Projects
+
+## SNK Master
+
+Mastering automatico per il bus master: misura i LUFS come le piattaforme, porta il brano al volume giusto e lo limita senza clip. Glue, tono, larghezza stereo e bassi mono. Preset Streaming, YouTube, Club e Loud.
+
+![SNK Master](docs/snk-master.png)
+
+## SNK Vocal Fx
+
+Effetti creativi per la voce: telefono, radio, megafono e walkie-talkie, chop a tempo sincronizzato col BPM del progetto e tape stop. Per intro, ad-lib e cambi di sezione.
+
+![SNK Vocal Fx](docs/snk-vocal-fx.png)
+
+## SNK Clipper
+
+Clipper morbido con oversampling per 808, batteria e master: alza il volume senza picchi e senza distorsione cattiva. Curva e forma d'onda in tempo reale, preset 808, Drums, Master e Duro.
+
+![SNK Clipper](docs/snk-clipper.png)
+
+## SNK Pitch
+
+Cambia l'altezza della voce di ±12 semitoni mantenendo la durata, con controllo separato delle formanti. Preset ottava giù, demone, chipmunk, hyperpop e altri.
+
+![SNK Pitch](docs/snk-pitch.png)
+
+## SNK Gate & Clean
+
+Pulisce la voce tra una frase e l'altra: gate con lookahead, respiri abbassati invece che tagliati, togli rimbombo e tasto Impara rumore che trova la soglia da solo.
+
+![SNK Gate & Clean](docs/snk-gate-clean.png)

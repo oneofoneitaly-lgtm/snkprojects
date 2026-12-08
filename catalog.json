@@ -51,6 +51,86 @@
       "asset": "SNKReverbDelay-VST3-win64.zip",
       "image": "snk-reverb-delay.png",
       "bundle": "SNK Reverb Delay.vst3"
+    },
+    {
+      "id": "snk-master",
+      "name": "SNK Master",
+      "tagline": "Effetto  ·  Mastering e loudness",
+      "description": "Mastering automatico per il bus master: misura i LUFS come le piattaforme, porta il brano al volume giusto e lo limita senza clip. Glue, tono, larghezza stereo e bassi mono. Preset Streaming, YouTube, Club e Loud.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKMaster-VST3-win64.zip",
+      "image": "snk-master.png",
+      "bundle": "SNK Master.vst3"
+    },
+    {
+      "id": "snk-vocal-fx",
+      "name": "SNK Vocal Fx",
+      "tagline": "Effetto  ·  Effetti voce",
+      "description": "Effetti creativi per la voce: telefono, radio, megafono e walkie-talkie, chop a tempo sincronizzato col BPM del progetto e tape stop. Per intro, ad-lib e cambi di sezione.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKVocalFx-VST3-win64.zip",
+      "image": "snk-vocal-fx.png",
+      "bundle": "SNK Vocal Fx.vst3"
+    },
+    {
+      "id": "snk-clipper",
+      "name": "SNK Clipper",
+      "tagline": "Effetto  ·  Soft clipper",
+      "description": "Clipper morbido con oversampling per 808, batteria e master: alza il volume senza picchi e senza distorsione cattiva. Curva e forma d'onda in tempo reale, preset 808, Drums, Master e Duro.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKClipper-VST3-win64.zip",
+      "image": "snk-clipper.png",
+      "bundle": "SNK Clipper.vst3"
+    },
+    {
+      "id": "snk-pitch",
+      "name": "SNK Pitch",
+      "tagline": "Effetto  ·  Pitch e formanti",
+      "description": "Cambia l'altezza della voce di ±12 semitoni mantenendo la durata, con controllo separato delle formanti. Preset ottava giù, demone, chipmunk, hyperpop e altri.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKPitch-VST3-win64.zip",
+      "image": "snk-pitch.png",
+      "bundle": "SNK Pitch.vst3"
+    },
+    {
+      "id": "snk-gate-clean",
+      "name": "SNK Gate & Clean",
+      "tagline": "Effetto  ·  Gate e pulizia",
+      "description": "Pulisce la voce tra una frase e l'altra: gate con lookahead, respiri abbassati invece che tagliati, togli rimbombo e tasto Impara rumore che trova la soglia da solo.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKGateClean-VST3-win64.zip",
+      "image": "snk-gate-clean.png",
+      "bundle": "SNK Gate Clean.vst3"
     }
   ]
 }
