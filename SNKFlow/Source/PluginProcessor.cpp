@@ -389,5 +389,5 @@ void FlowProcessor::setStateInformation (const void* data, int size)
     rerender();
 }
 
-juce::AudioProcessorEditor* FlowProcessor::createEditor() { return new FlowEditor (*this); }
+juce::AudioProcessorEditor* FlowProcessor::createEditor() { return new snkui::ScaledEditor<FlowPanel, FlowProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new FlowProcessor(); }

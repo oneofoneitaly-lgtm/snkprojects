@@ -4,6 +4,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
 class PianoRoll : public juce::Component
 {
@@ -45,11 +46,11 @@ private:
     bool started = false;
 };
 
-class MelodyEditor : public juce::AudioProcessorEditor, private juce::Timer
+class MelodyPanel : public juce::Component, private juce::Timer
 {
 public:
-    explicit MelodyEditor (MelodyProcessor&);
-    ~MelodyEditor() override;
+    explicit MelodyPanel (MelodyProcessor&);
+    ~MelodyPanel() override;
     void paint (juce::Graphics&) override;
     void resized() override;
 
@@ -73,5 +74,5 @@ private:
     DragBox dragMel, dragChords, dragAudio;
     juce::Rectangle<int> genArea, soundArea, rollArea, dragArea;
     int seenSeed = -1;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MelodyEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MelodyPanel)
 };

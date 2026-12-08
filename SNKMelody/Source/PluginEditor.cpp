@@ -219,8 +219,8 @@ void DragBox::mouseDrag (const MouseEvent& e)
 }
 
 // ====================================================================== editor
-MelodyEditor::MelodyEditor (MelodyProcessor& p)
-    : AudioProcessorEditor (p), proc (p), roll (p),
+MelodyPanel::MelodyPanel (MelodyProcessor& p)
+    : proc (p), roll (p),
       dragMel ("MELODIA", "MIDI - trascina nel piano roll o nella playlist", [&p] { return p.exportMidi (true, false); }),
       dragChords ("ACCORDI", "MIDI - con il basso", [&p] { return p.exportMidi (false, true); }),
       dragAudio ("AUDIO", "WAV col suono e gli effetti", [&p] { return p.exportWav(); })
@@ -265,9 +265,9 @@ MelodyEditor::MelodyEditor (MelodyProcessor& p)
     startTimerHz (30);
 }
 
-MelodyEditor::~MelodyEditor() { stopTimer(); setLookAndFeel (nullptr); }
+MelodyPanel::~MelodyPanel() { stopTimer(); setLookAndFeel (nullptr); }
 
-void MelodyEditor::setupCombo (Combo& c, const String& id, const String& name)
+void MelodyPanel::setupCombo (Combo& c, const String& id, const String& name)
 {
     if (auto* prm = dynamic_cast<AudioParameterChoice*> (proc.apvts.getParameter (id))) c.box.addItemList (prm->choices, 1);
     c.att = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, id, c.box);
@@ -277,13 +277,13 @@ void MelodyEditor::setupCombo (Combo& c, const String& id, const String& name)
     addAndMakeVisible (c.box); addAndMakeVisible (c.label);
 }
 
-void MelodyEditor::placeCombo (Combo& c, Rectangle<int> r)
+void MelodyPanel::placeCombo (Combo& c, Rectangle<int> r)
 {
     c.label.setBounds (r.removeFromTop (16));
     c.box.setBounds (r.removeFromTop (28));
 }
 
-void MelodyEditor::timerCallback()
+void MelodyPanel::timerCallback()
 {
     backBtn.setEnabled (proc.canBack());
     fwdBtn.setEnabled (proc.canForward());
@@ -292,7 +292,7 @@ void MelodyEditor::timerCallback()
     roll.repaint();
 }
 
-void MelodyEditor::paint (Graphics& g)
+void MelodyPanel::paint (Graphics& g)
 {
     g.fillAll (snkui::bg);
     snkui::drawHeader (g, getWidth(), "SNK MELODY");
@@ -322,7 +322,7 @@ void MelodyEditor::paint (Graphics& g)
     snkui::drawFooter (g, getLocalBounds(), "SNK Melody", JucePlugin_VersionString);
 }
 
-void MelodyEditor::resized()
+void MelodyPanel::resized()
 {
     auto hdr = Rectangle<int> (0, 0, getWidth(), 70).reduced (22, 16);
     playBtn.setBounds (hdr.removeFromRight (190));

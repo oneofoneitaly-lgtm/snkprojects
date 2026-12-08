@@ -181,7 +181,7 @@ void DragOut::mouseDrag (const MouseEvent& e)
 // ====================================================================== editor
 static String fmtPct (double v) { return String (v, 0) + " %"; }
 
-void FlowEditor::setupLocalKnob (Slider& s, Label& l, const String& name, double lo, double hi, double step,
+void FlowPanel::setupLocalKnob (Slider& s, Label& l, const String& name, double lo, double hi, double step,
                                  std::function<String (double)> fmt)
 {
     s.setSliderStyle (Slider::RotaryHorizontalVerticalDrag);
@@ -201,7 +201,7 @@ void FlowEditor::setupLocalKnob (Slider& s, Label& l, const String& name, double
     addAndMakeVisible (l);
 }
 
-FlowEditor::FlowEditor (FlowProcessor& p) : AudioProcessorEditor (p), proc (p), timeline (p), dragOut (p)
+FlowPanel::FlowPanel (FlowProcessor& p) : proc (p), timeline (p), dragOut (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;
@@ -310,15 +310,15 @@ FlowEditor::FlowEditor (FlowProcessor& p) : AudioProcessorEditor (p), proc (p), 
     startTimerHz (30);
 }
 
-FlowEditor::~FlowEditor() { stopTimer(); setLookAndFeel (nullptr); }
+FlowPanel::~FlowPanel() { stopTimer(); setLookAndFeel (nullptr); }
 
-bool FlowEditor::isInterestedInFileDrag (const StringArray& files)
+bool FlowPanel::isInterestedInFileDrag (const StringArray& files)
 {
     for (auto& f : files) if (File (f).hasFileExtension ("wav;aif;aiff;flac;ogg;mp3")) return true;
     return false;
 }
 
-void FlowEditor::filesDropped (const StringArray& files, int, int)
+void FlowPanel::filesDropped (const StringArray& files, int, int)
 {
     dropHover = false;
     for (auto& f : files)
@@ -333,7 +333,7 @@ void FlowEditor::filesDropped (const StringArray& files, int, int)
     repaint();
 }
 
-void FlowEditor::selectionChanged()
+void FlowPanel::selectionChanged()
 {
     const int a = jmin (timeline.selA, timeline.selB);
     const bool has = a >= 0 && a < (int) proc.arrangement().steps.size();
@@ -352,7 +352,7 @@ void FlowEditor::selectionChanged()
     repaint (stepArea);
 }
 
-void FlowEditor::timerCallback()
+void FlowPanel::timerCallback()
 {
     const int cs = proc.captureState();
     recBtn.setButtonText (cs == 1 ? "ASPETTO IL PLAY..." : cs >= 2 ? "REGISTRO " + String (proc.captureSeconds(), 0) + " s" : "REGISTRA DA FL");
@@ -380,7 +380,7 @@ void FlowEditor::timerCallback()
     repaint (srcArea); repaint (genArea); repaint (expArea);
 }
 
-void FlowEditor::paint (Graphics& g)
+void FlowPanel::paint (Graphics& g)
 {
     g.fillAll (snkui::bg);
     snkui::drawHeader (g, getWidth(), "SNK FLOW");
@@ -461,7 +461,7 @@ void FlowEditor::paint (Graphics& g)
     snkui::drawFooter (g, getLocalBounds(), "SNK Flow", JucePlugin_VersionString);
 }
 
-void FlowEditor::resized()
+void FlowPanel::resized()
 {
     auto hdr = Rectangle<int> (0, 0, getWidth(), 70).reduced (22, 16);
     active.button.setBounds (hdr.removeFromRight (190));

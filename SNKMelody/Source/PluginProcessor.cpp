@@ -246,16 +246,18 @@ void MelodyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     }
     if (audNote >= 0 && (audLeft -= n) <= 0) { synth.noteOff (audNote, audChord); audNote = -1; }
 
-    const bool running = playing || preview.load();
-    if (! running && wasRunning) { synth.allOff(); playBeat = -1.0; }
+    // ASCOLTA: suona sempre tutta la melodia col suo tempo, anche se FL e' in play su un pattern corto
+    const bool prev = preview.load();
+    const bool running = playing || prev;
+    const int mode = prev ? 2 : playing ? 1 : 0;
+    if (mode != lastMode) { synth.allOff(); if (mode == 2) internalBeat = 0; if (mode == 0) playBeat = -1.0; }
+    lastMode = mode;
     if (running)
     {
-        double beat0;
-        if (playing) beat0 = ppq;
-        else { if (! wasRunning) internalBeat = 0; beat0 = internalBeat; }
+        double beat0 = prev ? internalBeat : ppq;
         const double spb = sr * 60.0 / bpm;
         const double beat1 = beat0 + n / spb;
-        if (! playing) internalBeat = beat1;
+        if (prev) internalBeat = beat1;
 
         const juce::SpinLock::ScopedTryLockType tl (notesLock);
         if (tl.isLocked() && playLen > 0)
@@ -357,5 +359,5 @@ void MelodyProcessor::setStateInformation (const void* data, int size)
     setPattern (np, true);
 }
 
-juce::AudioProcessorEditor* MelodyProcessor::createEditor() { return new MelodyEditor (*this); }
+juce::AudioProcessorEditor* MelodyProcessor::createEditor() { return new snkui::ScaledEditor<MelodyPanel, MelodyProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MelodyProcessor(); }

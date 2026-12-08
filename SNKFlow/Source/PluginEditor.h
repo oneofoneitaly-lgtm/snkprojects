@@ -4,6 +4,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
 /** linea del tempo: 4 battute da 16 passi, selezione col mouse */
 class FlowTimeline : public juce::Component
@@ -42,11 +43,11 @@ private:
     bool started = false;
 };
 
-class FlowEditor : public juce::AudioProcessorEditor, private juce::Timer, public juce::FileDragAndDropTarget
+class FlowPanel : public juce::Component, private juce::Timer, public juce::FileDragAndDropTarget
 {
 public:
-    explicit FlowEditor (FlowProcessor&);
-    ~FlowEditor() override;
+    explicit FlowPanel (FlowProcessor&);
+    ~FlowPanel() override;
     void paint (juce::Graphics&) override;
     void resized() override;
     bool isInterestedInFileDrag (const juce::StringArray&) override;
@@ -77,5 +78,5 @@ private:
     juce::String message;
     bool dropHover = false, updatingStep = false;
     int seenVersion = -1;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FlowEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FlowPanel)
 };

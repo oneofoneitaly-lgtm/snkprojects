@@ -4,12 +4,13 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
-class SuiteEditor : public juce::AudioProcessorEditor, private juce::Timer, private juce::ListBoxModel
+class SuitePanel : public juce::Component, private juce::Timer, private juce::ListBoxModel
 {
 public:
-    explicit SuiteEditor (SuiteProcessor&);
-    ~SuiteEditor() override;
+    explicit SuitePanel (SuiteProcessor&);
+    ~SuitePanel() override;
     void paint (juce::Graphics&) override;
     void resized() override;
 
@@ -52,5 +53,5 @@ private:
     juce::Rectangle<int> presetArea, anaArea, outArea, suggestArea;
     float inLv = 0, outLv = 0;
     int seenVersion = -1, seenPreset = -1;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SuiteEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SuitePanel)
 };

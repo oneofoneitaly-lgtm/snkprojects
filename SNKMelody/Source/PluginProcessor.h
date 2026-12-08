@@ -73,7 +73,7 @@ private:
 
     std::vector<snkml::Note> playNotes; double playLen = 16.0;
     juce::SpinLock notesLock;
-    bool wasRunning = false;
+    bool wasRunning = false; int lastMode = 0;
     double internalBeat = 0;
     std::atomic<int> audition { -1 };
     int audNote = -1, audLeft = 0; bool audChord = false;

@@ -8,7 +8,7 @@ using snkui::font;
 static String fmtDb (double v)  { return (v > 0.05 ? "+" : "") + String (v, 1) + " dB"; }
 static String fmtPct (double v) { return String (v, 0) + " %"; }
 
-SuiteEditor::SuiteEditor (SuiteProcessor& p) : AudioProcessorEditor (p), proc (p)
+SuitePanel::SuitePanel (SuiteProcessor& p) : proc (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;
@@ -88,9 +88,9 @@ SuiteEditor::SuiteEditor (SuiteProcessor& p) : AudioProcessorEditor (p), proc (p
     startTimerHz (30);
 }
 
-SuiteEditor::~SuiteEditor() { stopTimer(); list.setModel (nullptr); setLookAndFeel (nullptr); }
+SuitePanel::~SuitePanel() { stopTimer(); list.setModel (nullptr); setLookAndFeel (nullptr); }
 
-void SuiteEditor::setupCombo (Combo& c, const String& id, const String& name)
+void SuitePanel::setupCombo (Combo& c, const String& id, const String& name)
 {
     if (auto* prm = dynamic_cast<AudioParameterChoice*> (proc.apvts.getParameter (id)))
         c.box.addItemList (prm->choices, 1);
@@ -102,7 +102,7 @@ void SuiteEditor::setupCombo (Combo& c, const String& id, const String& name)
     addAndMakeVisible (c.box); addAndMakeVisible (c.label);
 }
 
-void SuiteEditor::rebuildList()
+void SuitePanel::rebuildList()
 {
     rows.clear();
     const auto cat = category.getText();
@@ -113,9 +113,9 @@ void SuiteEditor::rebuildList()
     list.repaint();
 }
 
-int SuiteEditor::getNumRows() { return (int) rows.size(); }
+int SuitePanel::getNumRows() { return (int) rows.size(); }
 
-void SuiteEditor::paintListBoxItem (int row, Graphics& g, int w, int h, bool)
+void SuitePanel::paintListBoxItem (int row, Graphics& g, int w, int h, bool)
 {
     if (row < 0 || row >= (int) rows.size()) return;
     const int idx = rows[(size_t) row];
@@ -131,7 +131,7 @@ void SuiteEditor::paintListBoxItem (int row, Graphics& g, int w, int h, bool)
     g.drawText (pr.cat, r.reduced (10, 0), Justification::centredRight);
 }
 
-void SuiteEditor::listBoxItemClicked (int row, const MouseEvent&)
+void SuitePanel::listBoxItemClicked (int row, const MouseEvent&)
 {
     if (row < 0 || row >= (int) rows.size()) return;
     // se la voce e' gia' stata analizzata il preset viene adattato alla voce
@@ -139,7 +139,7 @@ void SuiteEditor::listBoxItemClicked (int row, const MouseEvent&)
     list.repaint();
 }
 
-void SuiteEditor::timerCallback()
+void SuitePanel::timerCallback()
 {
     auto fall = [] (float& v, float t, float k) { v = t > v ? t : v * k + t * (1 - k); };
     fall (inLv, proc.inPeak.load(), 0.8f);
@@ -174,7 +174,7 @@ void SuiteEditor::timerCallback()
     repaint (anaArea); repaint (outArea);
 }
 
-void SuiteEditor::paint (Graphics& g)
+void SuitePanel::paint (Graphics& g)
 {
     g.fillAll (snkui::bg);
     snkui::drawHeader (g, getWidth(), "SNK VOCAL SUITE");
@@ -203,7 +203,7 @@ void SuiteEditor::paint (Graphics& g)
     snkui::drawFooter (g, getLocalBounds(), "SNK Vocal Suite", JucePlugin_VersionString);
 }
 
-void SuiteEditor::drawAnalysis (Graphics& g, Rectangle<int> r)
+void SuitePanel::drawAnalysis (Graphics& g, Rectangle<int> r)
 {
     snkui::drawPanel (g, r, "ANALISI VOCE");
     auto in = r.reduced (24, 0).withTrimmedTop (40).withTrimmedBottom (18);
@@ -278,7 +278,7 @@ void SuiteEditor::drawAnalysis (Graphics& g, Rectangle<int> r)
     g.drawText ("PRESET CONSIGLIATI", suggestArea.withHeight (16).translated (0, -22), Justification::centredLeft);
 }
 
-void SuiteEditor::drawOutput (Graphics& g, Rectangle<int> r)
+void SuitePanel::drawOutput (Graphics& g, Rectangle<int> r)
 {
     snkui::drawPanel (g, r, "LIVELLI");
     auto in = r.reduced (18, 0).withTrimmedTop (40).withTrimmedBottom (16);
@@ -309,7 +309,7 @@ void SuiteEditor::drawOutput (Graphics& g, Rectangle<int> r)
                                 : String ("cerco la tonalita'..."), in.removeFromTop (18), Justification::centredLeft);
 }
 
-void SuiteEditor::layoutModule (Module& m)
+void SuitePanel::layoutModule (Module& m)
 {
     auto r = m.area.reduced (12, 0).withTrimmedTop (34).withTrimmedBottom (10);
     if (m.toggle != nullptr)
@@ -331,7 +331,7 @@ void SuiteEditor::layoutModule (Module& m)
     for (auto* k : m.knobs) k->setBounds (r.removeFromLeft ((int) uw));
 }
 
-void SuiteEditor::resized()
+void SuitePanel::resized()
 {
     auto hdr = Rectangle<int> (0, 0, getWidth(), 70).reduced (22, 16);
     active.button.setBounds (hdr.removeFromRight (190));

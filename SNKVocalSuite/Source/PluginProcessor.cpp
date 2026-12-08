@@ -325,5 +325,5 @@ void SuiteProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     outPeak = juce::jmax (op, outPeak.load() * 0.9f);
 }
 
-juce::AudioProcessorEditor* SuiteProcessor::createEditor() { return new SuiteEditor (*this); }
+juce::AudioProcessorEditor* SuiteProcessor::createEditor() { return new snkui::ScaledEditor<SuitePanel, SuiteProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new SuiteProcessor(); }
