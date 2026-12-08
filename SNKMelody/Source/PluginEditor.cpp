@@ -321,7 +321,7 @@ void MelodyPanel::paint (Graphics& g)
                 rollArea.reduced (18, 0).removeFromBottom (24), Justification::centredLeft);
     snkui::drawPanel (g, dragArea, "3  TRASCINA IN FL");
     g.setColour (snkui::dim); g.setFont (font (11.0f));
-    g.drawFittedText ("Apri il piano roll di SNK Melody in FL e trascinaci TUTTO: suona con questi suoni e la modifichi quando vuoi. I file restano in Documenti / SNK Projects / SNK Melody.",
+    g.drawFittedText ("Apri il piano roll di SNK Melody in FL e trascina TUTTO li dentro (non nella playlist): suona con questi suoni e la modifichi quando vuoi.",
                       dragArea.reduced (18, 0).withTrimmedTop (34).removeFromLeft (250).withTrimmedBottom (6), Justification::topLeft, 5);
     snkui::drawFooter (g, getLocalBounds(), "SNK Melody", JucePlugin_VersionString);
 }

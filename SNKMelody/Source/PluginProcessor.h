@@ -71,7 +71,9 @@ private:
     snkml::Pattern pat;
     std::vector<snkml::Pattern> history; int histPos = -1;
 
-    std::vector<snkml::Note> playNotes; double playLen = 16.0;
+    std::vector<snkml::Note> playNotes; double playLen = 16.0; int minMel = 128;
+    bool inChord[128] = {};
+    bool isChordNote (int pitch, double beat) const;
     juce::SpinLock notesLock;
     bool wasRunning = false; int lastMode = 0;
     double internalBeat = 0;

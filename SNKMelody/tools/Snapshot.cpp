@@ -32,6 +32,18 @@ int main (int argc, char** argv)
         std::printf ("midi: %s\n", p.exportMidi (true, true).getFullPathName().toRawUTF8());
     }
     p.preview = false;
+    {   // note dal piano roll (come FL): canale 1 e 2, ASCOLTA spento
+        float pk1 = 0; int n = 0;
+        for (int blk = 0; blk < 200; ++blk)
+        {
+            midi.clear();
+            if (blk % 40 == 0) { midi.addEvent (juce::MidiMessage::noteOn (1 + (n % 2), 60 + n, (juce::uint8) 100), 17); ++n; }
+            if (blk % 40 == 30) midi.addEvent (juce::MidiMessage::noteOff (1 + ((n - 1) % 2), 60 + n - 1), 5);
+            p.processBlock (buf, midi);
+            pk1 = std::max (pk1, buf.getMagnitude (0, B));
+        }
+        std::printf ("piano roll -> picco %.3f\n", pk1);
+    }
     std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
     ed->setVisible (true);
     juce::MessageManager::getInstance()->runDispatchLoopUntil (500);

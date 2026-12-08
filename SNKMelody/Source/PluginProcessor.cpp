@@ -103,6 +103,27 @@ void MelodyProcessor::pushToAudio()
     const juce::SpinLock::ScopedLockType sl (notesLock);
     playNotes = pat.notes;
     playLen = pat.bars * 4.0;
+    minMel = 128;
+    for (auto& n : pat.notes) if (! n.chord) minMel = std::min (minMel, n.pitch);
+}
+
+bool MelodyProcessor::isChordNote (int pitch, double beat) const
+{
+    // la nota e' nella melodia generata in quel punto? allora so gia' se e' accordo o melodia
+    if (playLen > 0 && beat >= 0)
+    {
+        const double pos = beat - std::floor (beat / playLen) * playLen;
+        int found = -1;
+        for (auto& n : playNotes)
+        {
+            if (n.pitch != pitch) continue;
+            double d = std::abs (n.start - pos); d = std::min (d, playLen - d);
+            if (d < 0.13) { found = n.chord ? 1 : 0; if (! n.chord) break; }
+        }
+        if (found >= 0) return found == 1;
+    }
+    // nota spostata o aggiunta a mano: sotto la melodia = accordi
+    return pitch < minMel;
 }
 
 juce::File MelodyProcessor::outFolder() const
@@ -120,7 +141,7 @@ juce::File MelodyProcessor::exportMidi (bool melody, bool chords)
     for (auto& n : pat.notes)
     {
         if ((n.chord && ! chords) || (! n.chord && ! melody)) continue;
-        const int ch = n.chord ? 2 : 1;
+        const int ch = 1;   // un solo canale: FL non crea canali in piu'
         seq.addEvent (juce::MidiMessage::noteOn (ch, n.pitch, (juce::uint8) juce::jlimit (1, 127, (int) (n.vel * 127))), n.start * tpq);
         seq.addEvent (juce::MidiMessage::noteOff (ch, n.pitch), (n.start + n.len) * tpq);
     }
@@ -228,14 +249,25 @@ void MelodyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     const float tone = p ("tone") * 0.01f;
     events.clear();
 
-    // note dal piano roll di FL: canale 2 (colore 2) = suono accordi, il resto = suono melodia
-    for (const auto m : midi)
+    // note dal piano roll di FL: SNK Melody capisce da solo quali sono accordi e quali melodia
     {
-        const auto msg = m.getMessage();
-        const bool ch2 = msg.getChannel() == 2;
-        if (msg.isNoteOn()) events.push_back ({ m.samplePosition, true, msg.getNoteNumber(), msg.getFloatVelocity(), ch2 });
-        else if (msg.isNoteOff()) events.push_back ({ m.samplePosition, false, msg.getNoteNumber(), 0, ch2 });
-        else if (msg.isAllNotesOff() || msg.isAllSoundOff()) synth.allOff();
+        const juce::SpinLock::ScopedTryLockType tl (notesLock);
+        const double spbIn = sr * 60.0 / bpm;
+        for (const auto m : midi)
+        {
+            const auto msg = m.getMessage();
+            const int nn = msg.getNoteNumber();
+            if (msg.isNoteOn())
+            {
+                bool ch = msg.getChannel() == 2;
+                if (! ch && tl.isLocked() && p ("chords") > 0.5f)
+                    ch = isChordNote (nn, playing ? ppq + m.samplePosition / spbIn : -1.0);
+                inChord[nn] = ch;
+                events.push_back ({ m.samplePosition, true, nn, msg.getFloatVelocity(), ch });
+            }
+            else if (msg.isNoteOff()) events.push_back ({ m.samplePosition, false, nn, 0, inChord[nn] });
+            else if (msg.isAllNotesOff() || msg.isAllSoundOff()) synth.allOff();
+        }
     }
     midi.clear();
 
