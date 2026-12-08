@@ -58,7 +58,6 @@ jobs:
           # chiave Firebase per gli account (Settings > Secrets > Actions > FIREBASE_API_KEY)
           $key = "${{ secrets.FIREBASE_API_KEY }}"
           if ($key) { (Get-Content Launcher/Auth.cs) -replace '__FIREBASE_KEY__', $key | Set-Content Launcher/Auth.cs }
-          else { Write-Output "::warning::FIREBASE_API_KEY non impostato: login non attivo" }
           dotnet publish Launcher/SNKProjects.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=true -p:Version=$env:VERSION -o out

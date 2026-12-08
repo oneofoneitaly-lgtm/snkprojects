@@ -12,12 +12,13 @@ namespace SNKProjects;
 
 /**
     Account SNK Projects (email + password) tramite Firebase Authentication.
-    La chiave web di Firebase viene inserita da GitHub Actions (segreto FIREBASE_API_KEY).
+    La chiave web di Firebase (progetto snk-projects) e' pubblica per natura: la protezione
+    e' data dalle regole di Firebase, non dal segreto della chiave.
     La sessione resta salvata sul PC, cifrata con l'account Windows (DPAPI).
 */
 public static class Auth
 {
-    public const string ApiKey = "__FIREBASE_KEY__";
+    public const string ApiKey = "AIzaSyCE4Kmn-mtgrSODkaHAt8O3mOtNzZPu9i0";
     public static bool Configured => !ApiKey.StartsWith("__");
 
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(20) };
