@@ -18,7 +18,7 @@ jobs:
 
       # ---------------- SNK Tune (VST3)
       - name: Configura SNK Tune
-        run: cmake -S SNKTune -B build-tune -A x64
+        run: cmake -S SNKTune -B build-tune -A x64 -DSNK_VERSION=${{ env.VERSION }}
 
       - name: Compila SNK Tune
         run: cmake --build build-tune --config Release --target SNKTune_VST3 --parallel

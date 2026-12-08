@@ -42,6 +42,7 @@ public class MainViewModel : Observable
     public async Task LoadAsync(bool autoUpdate = true)
     {
         if (all.Any(p => p.IsBusy) || UpdateVisible && UpdateProgress > 0) return;   // non interrompere un'installazione
+        Launcher.CleanupOld();
         Fl = Launcher.FindFlStudio();
         Raise(nameof(FlFound), nameof(FlStatus), nameof(FlDot));
 
@@ -86,14 +87,7 @@ public class MainViewModel : Observable
         }
 
         foreach (var p in all.Where(p => p.HasUpdate && !p.IsBusy).ToList())
-        {
-            if (Launcher.IsFlRunning())
-            {
-                p.Error = "chiudi FL Studio per aggiornare";
-                continue;
-            }
             await InstallAsync(p);
-        }
     }
 
     public async Task<bool> InstallAsync(PluginItem p)

@@ -39,7 +39,8 @@ public partial class MainWindow : Window
         if (await Vm.InstallAsync(p))
             await ShowMessage($"{p.Name} installato",
                 "Apri FL Studio e caricalo da uno slot del Mixer: lo trovi come \"" + p.Name + "\" (SNK Projects).\n\n" +
-                "Se FL Studio era aperto, riavvialo. Se non compare, una sola volta: Opzioni > Gestisci plugin > Trova plugin.\n\n" +
+                (SNKProjects.Launcher.IsFlRunning() ? "FL Studio è aperto: chiudilo e riaprilo per usare la nuova versione.\n\n" : "") +
+                "Se non compare, una sola volta: Opzioni > Gestisci plugin > Trova plugin.\n\n" +
                 "Gli aggiornamenti futuri verranno installati automaticamente.");
         else
             await ShowMessage("Installazione non riuscita", p.Error ?? "Errore sconosciuto.");

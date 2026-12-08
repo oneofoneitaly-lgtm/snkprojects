@@ -164,8 +164,6 @@ public static class Launcher
     public static async Task InstallAsync(CatalogEntry e, IProgress<(double pct, string text)> progress)
     {
         if (!RepoConfigured) throw new InvalidOperationException("Repository GitHub non configurato in questa build.");
-        if (IsFlRunning() && Directory.Exists(Path.Combine(InstallDir, e.Bundle)))
-            throw new InvalidOperationException("Chiudi FL Studio prima di aggiornare il plugin.");
 
         var tmp = Path.Combine(Path.GetTempPath(), "SNKProjects_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tmp);
@@ -199,7 +197,9 @@ public static class Launcher
             // 3. copia nella cartella VST3 di sistema (letta da FL Studio)
             progress.Report((94, "Installazione in FL Studio..."));
             var target = Path.Combine(InstallDir, e.Bundle);
-            if (Directory.Exists(target)) Directory.Delete(target, true);
+            RemoveOrMoveAside(target);
+            // eventuali copie vecchie messe a mano direttamente nella cartella VST3
+            RemoveOrMoveAside(Path.Combine(Vst3Root, e.Bundle));
             CopyDir(bundle, target);
 
             var d = LoadInstalled(); d[e.Id] = e.Version; SaveInstalled(d);
@@ -211,11 +211,33 @@ public static class Launcher
         }
     }
 
+    /** cancella una cartella; se FL la tiene bloccata la rinomina (Windows lo permette) e la cancella al prossimo avvio */
+    static void RemoveOrMoveAside(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+        try { Directory.Delete(dir, true); return; } catch { }
+        var trash = Path.Combine(DataDir, "old");   // fuori dalla cartella VST3: FL non la vede
+        Directory.CreateDirectory(trash);
+        Directory.Move(dir, Path.Combine(trash, Path.GetFileName(dir) + "." + Guid.NewGuid().ToString("N")));
+    }
+
+    /** pulizia delle versioni vecchie rimaste bloccate */
+    public static void CleanupOld()
+    {
+        try
+        {
+            var trash = Path.Combine(DataDir, "old");   // fuori dalla cartella VST3: FL non la vede
+            if (!Directory.Exists(trash)) return;
+            foreach (var d in Directory.GetDirectories(trash)) { try { Directory.Delete(d, true); } catch { } }
+            try { Directory.Delete(trash, false); } catch { }
+        }
+        catch { }
+    }
+
     public static void Uninstall(CatalogEntry e)
     {
-        if (IsFlRunning()) throw new InvalidOperationException("Chiudi FL Studio prima di disinstallare.");
         var target = Path.Combine(InstallDir, e.Bundle);
-        if (Directory.Exists(target)) Directory.Delete(target, true);
+        RemoveOrMoveAside(target);
         var d = LoadInstalled(); d.Remove(e.Id); SaveInstalled(d);
     }
 

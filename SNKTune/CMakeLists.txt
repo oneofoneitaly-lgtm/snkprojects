@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
-project(SNKTune VERSION 1.0.0)
+if(NOT DEFINED SNK_VERSION)
+    set(SNK_VERSION 1.0.0)
+endif()
+project(SNKTune VERSION ${SNK_VERSION})
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
