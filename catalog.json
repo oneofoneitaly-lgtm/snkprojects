@@ -9,11 +9,48 @@
       "name": "SNK Tune",
       "tagline": "Effetto  ·  Correzione intonazione",
       "description": "Autotune in tempo reale con grafico del pitch. Riconosce il tipo di voce e la tonalità del brano, dalla correzione naturale all'effetto robotico. Confronto immediato tra originale e corretto.",
-      "tags": [ "VST3", "64-bit", "FL Studio 12 - 2025", "Stereo / Mono" ],
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
       "version": "1.0.0",
       "asset": "SNKTune-VST3-win64.zip",
       "image": "snk-tune.png",
       "bundle": "SNK Tune.vst3"
+    },
+    {
+      "id": "snk-vocal-chain",
+      "name": "SNK Vocal Chain",
+      "tagline": "Effetto  ·  Catena voce",
+      "description": "La catena voce completa in un solo plugin: livello automatico, passa-alto, de-esser, compressore, EQ (corpo, presenza, aria) e saturazione. Preset Trap, Rap, Pop, Melodica e Pulita. Da mettere subito dopo SNK Tune.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKVocalChain-VST3-win64.zip",
+      "image": "snk-vocal-chain.png",
+      "bundle": "SNK Vocal Chain.vst3"
+    },
+    {
+      "id": "snk-reverb-delay",
+      "name": "SNK Reverb & Delay",
+      "tagline": "Effetto  ·  Riverbero e delay",
+      "description": "Delay a tempo con il BPM di FL (anche ping-pong) e riverbero morbido per la voce. Il ducking abbassa gli effetti mentre canti e li fa sentire nelle pause. Preset Slap, Trap, Melodica, Ambient.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Sync BPM"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKReverbDelay-VST3-win64.zip",
+      "image": "snk-reverb-delay.png",
+      "bundle": "SNK Reverb Delay.vst3"
     }
   ]
 }

@@ -16,35 +16,46 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # ---------------- SNK Tune (VST3)
-      - name: Configura SNK Tune
-        run: cmake -S SNKTune -B build-tune -A x64 -DSNK_VERSION=${{ env.VERSION }}
+      # ---------------- plugin VST3 (una sola copia di JUCE per tutti)
+      - name: Configura plugin
+        run: cmake -S . -B build -A x64 -DSNK_VERSION=${{ env.VERSION }}
 
-      - name: Compila SNK Tune
-        run: cmake --build build-tune --config Release --target SNKTune_VST3 --parallel
+      - name: Compila plugin
+        run: cmake --build build --config Release --target SNKTune_VST3 SNKVocalChain_VST3 SNKReverbDelay_VST3 --parallel
 
-      # test come una DAW: carica il plugin, apre l'interfaccia, elabora audio
+      # test come una DAW: carica ogni plugin, apre l'interfaccia, elabora audio
       - name: Test pluginval
         shell: pwsh
         run: |
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pv.zip
           Expand-Archive pv.zip -DestinationPath pv
           $exe = Get-ChildItem pv -Recurse -Filter pluginval.exe | Select-Object -First 1
-          $bundle = (Resolve-Path "build-tune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3").Path
-          & $exe.FullName --strictness-level 5 --validate-in-process --timeout-ms 300000 --validate $bundle 2>&1 | Tee-Object pluginval.log
-          $code = $LASTEXITCODE
-          if ($code -ne 0) {
-            # mostra le ultime righe come annotazioni (visibili nella pagina della build)
-            Get-Content pluginval.log -Tail 40 | ForEach-Object { if ($_.Trim()) { Write-Output "::error::$_" } }
-            throw "pluginval fallito ($code)"
+          $bundles = @(
+            "build/SNKTune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3",
+            "build/SNKVocalChain/SNKVocalChain_artefacts/Release/VST3/SNK Vocal Chain.vst3",
+            "build/SNKReverbDelay/SNKReverbDelay_artefacts/Release/VST3/SNK Reverb Delay.vst3")
+          foreach ($b in $bundles) {
+            $bundle = (Resolve-Path $b).Path
+            Write-Output "=== pluginval: $bundle"
+            & $exe.FullName --strictness-level 5 --validate-in-process --timeout-ms 300000 --validate $bundle 2>&1 | Tee-Object pluginval.log
+            $code = $LASTEXITCODE
+            if ($code -ne 0) {
+              Get-Content pluginval.log -Tail 40 | ForEach-Object { if ($_.Trim()) { Write-Output "::error::$_" } }
+              throw "pluginval fallito su $b ($code)"
+            }
           }
 
-      - name: Impacchetta SNK Tune
+      - name: Impacchetta plugin
         shell: pwsh
         run: |
-          $bundle = "build-tune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3"
-          if (!(Test-Path $bundle)) { throw "VST3 non trovato" }
-          Compress-Archive -Path $bundle -DestinationPath SNKTune-VST3-win64.zip -Force
+          $list = @(
+            @{ b = "build/SNKTune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3"; z = "SNKTune-VST3-win64.zip" },
+            @{ b = "build/SNKVocalChain/SNKVocalChain_artefacts/Release/VST3/SNK Vocal Chain.vst3"; z = "SNKVocalChain-VST3-win64.zip" },
+            @{ b = "build/SNKReverbDelay/SNKReverbDelay_artefacts/Release/VST3/SNK Reverb Delay.vst3"; z = "SNKReverbDelay-VST3-win64.zip" })
+          foreach ($p in $list) {
+            if (!(Test-Path $p.b)) { throw "VST3 non trovato: $($p.b)" }
+            Compress-Archive -Path $p.b -DestinationPath $p.z -Force
+          }
 
       # ---------------- launcher SNK Projects.exe
       - uses: actions/setup-dotnet@v5
@@ -81,7 +92,7 @@ jobs:
           name: SNK-Projects-${{ env.VERSION }}
           path: |
             SNK-Projects-Windows.zip
-            SNKTune-VST3-win64.zip
+            *-VST3-win64.zip
 
       - name: Pubblica release
         uses: softprops/action-gh-release@v2
@@ -91,11 +102,15 @@ jobs:
           make_latest: true
           body: |
             Scarica **SNK-Projects-Windows.zip**, estrai **SNK Projects.exe** e aprilo.
-            Premi "Installa" su SNK Tune: il plugin viene installato da solo in FL Studio.
+            Premi "Installa" sul plugin che vuoi (SNK Tune, SNK Vocal Chain, SNK Reverb & Delay): viene installato da solo in FL Studio.
             SNK Projects e i plugin installati si aggiornano automaticamente.
           files: |
             SNK-Projects-Windows.zip
             SNKProjects.exe
             SNKTune-VST3-win64.zip
+            SNKVocalChain-VST3-win64.zip
+            SNKReverbDelay-VST3-win64.zip
             catalog.json
             Launcher/Assets/plugins/snk-tune.png
+            Launcher/Assets/plugins/snk-vocal-chain.png
+            Launcher/Assets/plugins/snk-reverb-delay.png

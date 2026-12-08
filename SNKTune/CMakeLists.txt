@@ -12,7 +12,9 @@ if(MSVC)
 endif()
 
 # JUCE: usa una cartella locale se indicata, altrimenti la scarica da GitHub
-if(DEFINED JUCE_DIR AND EXISTS "${JUCE_DIR}/CMakeLists.txt")
+if(COMMAND juce_add_plugin)
+    # JUCE gia' caricato dal CMakeLists principale
+elseif(DEFINED JUCE_DIR AND EXISTS "${JUCE_DIR}/CMakeLists.txt")
     add_subdirectory(${JUCE_DIR} juce)
 else()
     include(FetchContent)
