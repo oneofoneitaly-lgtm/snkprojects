@@ -52,7 +52,7 @@ public partial class MainWindow : Window
         catch (Exception ex) { await ShowMessage("Impossibile disinstallare", ex.Message); }
     }
 
-    void OpenFl_Click(object? s, RoutedEventArgs e) { if (Vm.Fl != null) Launcher.OpenFl(Vm.Fl); }
+    void OpenFl_Click(object? s, RoutedEventArgs e) { if (Vm.Fl != null) SNKProjects.Launcher.OpenFl(Vm.Fl); }
     void TabAll_Click(object? s, RoutedEventArgs e) => Vm.OnlyInstalled = false;
     void TabInstalled_Click(object? s, RoutedEventArgs e) => Vm.OnlyInstalled = true;
     async void CheckUpdates_Click(object? s, RoutedEventArgs e) => await Vm.LoadAsync();
