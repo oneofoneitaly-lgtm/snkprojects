@@ -23,6 +23,22 @@ jobs:
       - name: Compila SNK Tune
         run: cmake --build build-tune --config Release --target SNKTune_VST3 --parallel
 
+      # test come una DAW: carica il plugin, apre l'interfaccia, elabora audio
+      - name: Test pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip -DestinationPath pv
+          $exe = Get-ChildItem pv -Recurse -Filter pluginval.exe | Select-Object -First 1
+          $bundle = (Resolve-Path "build-tune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3").Path
+          & $exe.FullName --strictness-level 5 --validate-in-process --timeout-ms 300000 --validate $bundle 2>&1 | Tee-Object pluginval.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            # mostra le ultime righe come annotazioni (visibili nella pagina della build)
+            Get-Content pluginval.log -Tail 40 | ForEach-Object { if ($_.Trim()) { Write-Output "::error::$_" } }
+            throw "pluginval fallito ($code)"
+          }
+
       - name: Impacchetta SNK Tune
         shell: pwsh
         run: |
