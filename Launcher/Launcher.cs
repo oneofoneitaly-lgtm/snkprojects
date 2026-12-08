@@ -40,13 +40,87 @@ public static class Launcher
         {
             new CatalogEntry
             {
-                Id = "snk-tune", Name = "SNK Tune", Glyph = "T", Version = "1.0.0",
-                Tagline = "AUTOTUNE  ·  VST3  ·  FL Studio 12 → 2025",
-                Description = "Correzione dell'intonazione in tempo reale con anteprima del pitch. Riconosce da solo il tipo di voce e la tonalità del brano. Effetto robot (Hard) o naturale.",
-                Asset = "SNKTune-VST3-win64.zip", Bundle = "SNK Tune.vst3"
+                Id = "snk-tune", Name = "SNK Tune", Version = "1.0.0",
+                Tagline = "Effetto  ·  Correzione intonazione",
+                Description = "Autotune in tempo reale con grafico del pitch. Riconosce il tipo di voce e la tonalità del brano, " +
+                              "dalla correzione naturale all'effetto robotico. Confronto immediato tra originale e corretto.",
+                Tags = { "VST3", "64-bit", "FL Studio 12 - 2025", "Stereo / Mono" },
+                Asset = "SNKTune-VST3-win64.zip", Image = "snk-tune.png", Bundle = "SNK Tune.vst3"
             }
         }
     };
+
+    /** immagine del plugin: inclusa nel programma oppure scaricata dalla release */
+    public static async Task<byte[]?> LoadImageAsync(CatalogEntry e)
+    {
+        if (string.IsNullOrEmpty(e.Image)) return null;
+        try
+        {
+            var uri = new Uri($"avares://SNKProjects/Assets/plugins/{e.Image}");
+            if (Avalonia.Platform.AssetLoader.Exists(uri))
+            {
+                using var s = Avalonia.Platform.AssetLoader.Open(uri);
+                using var ms = new MemoryStream(); await s.CopyToAsync(ms); return ms.ToArray();
+            }
+            if (RepoConfigured) return await http.GetByteArrayAsync(ReleaseBase + e.Image);
+        }
+        catch { }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ aggiornamento automatico del launcher
+    public static Version AppVersion
+    {
+        get
+        {
+            var v = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(1, 0, 0);
+            return new Version(v.Major, v.Minor, Math.Max(0, v.Build));
+        }
+    }
+
+    public static bool LauncherUpdateAvailable(Catalog c) =>
+        RepoConfigured && c.Launcher != null && CompareVersions(c.Launcher.Version, AppVersion.ToString()) > 0
+        && Environment.ProcessPath != null && OperatingSystem.IsWindows();
+
+    /** scarica la nuova versione e la sostituisce al riavvio (il programma poi si chiude) */
+    public static async Task DownloadAndApplyLauncherUpdateAsync(LauncherInfo info, IProgress<double> progress)
+    {
+        var current = Environment.ProcessPath!;
+        var tmp = Path.Combine(Path.GetTempPath(), "SNKProjects_update");
+        Directory.CreateDirectory(tmp);
+        var newExe = Path.Combine(tmp, "SNKProjects.new.exe");
+
+        using (var resp = await http.GetAsync(ReleaseBase + info.Asset, HttpCompletionOption.ResponseHeadersRead))
+        {
+            resp.EnsureSuccessStatusCode();
+            var total = resp.Content.Headers.ContentLength ?? 0;
+            await using var src = await resp.Content.ReadAsStreamAsync();
+            await using var dst = File.Create(newExe);
+            var buf = new byte[81920]; long done = 0; int n;
+            while ((n = await src.ReadAsync(buf)) > 0)
+            {
+                await dst.WriteAsync(buf.AsMemory(0, n));
+                done += n;
+                if (total > 0) progress.Report(done * 100.0 / total);
+            }
+        }
+        if (new FileInfo(newExe).Length < 1_000_000) throw new InvalidDataException("Aggiornamento non valido.");
+
+        // script che aspetta la chiusura, sostituisce l'exe e lo riapre
+        var pid = Environment.ProcessId;
+        var cmd = Path.Combine(tmp, "update.cmd");
+        File.WriteAllText(cmd,
+            "@echo off\r\n" +
+            ":wait\r\n" +
+            $"tasklist /FI \"PID eq {pid}\" | find \"{pid}\" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)\r\n" +
+            $"move /Y \"{newExe}\" \"{current}\" >nul\r\n" +
+            $"start \"\" \"{current}\"\r\n" +
+            "del \"%~f0\"\r\n");
+        Process.Start(new ProcessStartInfo("cmd.exe", $"/c \"{cmd}\"")
+        {
+            CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden
+        });
+    }
 
     public static async Task<Catalog> LoadCatalogAsync()
     {

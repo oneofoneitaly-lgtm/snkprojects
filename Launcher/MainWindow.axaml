@@ -1,116 +1,107 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:SNKProjects"
+        xmlns:sys="using:System"
         x:Class="SNKProjects.MainWindow"
         x:DataType="local:MainViewModel"
-        Title="SNK Projects" Width="1040" Height="660" MinWidth="900" MinHeight="580"
+        Title="SNK Projects" Width="1080" Height="680" MinWidth="920" MinHeight="560"
         Icon="avares://SNKProjects/Assets/snk.ico"
         Background="{StaticResource Bg}"
         ExtendClientAreaToDecorationsHint="True"
-        ExtendClientAreaTitleBarHeightHint="40"
+        ExtendClientAreaTitleBarHeightHint="56"
         WindowStartupLocation="CenterScreen">
 
-  <Grid ColumnDefinitions="236,*">
+  <Grid RowDefinitions="56,Auto,*,30">
 
-    <!-- ===================== barra laterale -->
-    <Border Grid.Column="0" Background="{StaticResource Side}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-      <DockPanel Margin="18,48,18,18">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="4,0,0,30">
-          <Image Source="avares://SNKProjects/Assets/snk.png" Width="40" Height="40"/>
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="SNK" FontSize="20" FontWeight="Black" LetterSpacing="2" Foreground="{StaticResource Grad}"/>
-            <TextBlock Text="PROJECTS" FontSize="11" FontWeight="SemiBold" LetterSpacing="4" Foreground="{StaticResource Dim}"/>
-          </StackPanel>
+    <!-- ===================== barra superiore -->
+    <Border Grid.Row="0" Background="{StaticResource Bar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="22,0,150,0">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,44,0">
+          <Image Source="avares://SNKProjects/Assets/snk.png" Width="26" Height="26"/>
+          <TextBlock VerticalAlignment="Center" FontSize="14">
+            <Run Text="SNK" FontWeight="Bold"/>
+            <Run Text=" PROJECTS" Foreground="{StaticResource Dim}" FontWeight="Normal"/>
+          </TextBlock>
         </StackPanel>
-
-        <!-- stato FL Studio -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource Card}" CornerRadius="12" Padding="14" BorderBrush="{StaticResource Line}" BorderThickness="1">
-          <StackPanel Spacing="8">
-            <TextBlock Text="FL STUDIO" FontSize="10" FontWeight="Bold" LetterSpacing="2" Foreground="{StaticResource Dim}"/>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Ellipse Width="9" Height="9" Fill="{Binding FlDotColor}" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding FlStatus}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="160"/>
-            </StackPanel>
-            <TextBlock Text="{Binding Vst3Path}" FontSize="10" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
-            <Button Classes="ghost" Content="Apri FL Studio" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    Click="OpenFl_Click" IsEnabled="{Binding FlFound}" Margin="0,4,0,0"/>
-          </StackPanel>
-        </Border>
-
-        <StackPanel Spacing="4">
-          <Button Classes="nav active" Content="◆   Libreria plugin"/>
-          <Button Classes="nav" Content="↓   Installati" Click="ShowInstalled_Click"/>
-          <Button Classes="nav" Content="⟳   Aggiorna catalogo" Click="Refresh_Click"/>
-          <Button Classes="nav" Content="?   Guida" Click="Help_Click"/>
+        <Button DockPanel.Dock="Right" Classes="outline" Padding="12,5" FontSize="12" VerticalAlignment="Center"
+                Content="Controlla aggiornamenti" Click="CheckUpdates_Click"/>
+        <StackPanel Orientation="Horizontal">
+          <Button Classes="tab" Classes.active="{Binding !OnlyInstalled}" Content="Catalogo" Click="TabAll_Click"/>
+          <Button Classes="tab" Classes.active="{Binding OnlyInstalled}" Content="Installati" Click="TabInstalled_Click"/>
         </StackPanel>
       </DockPanel>
     </Border>
 
+    <!-- ===================== aggiornamento del launcher -->
+    <Border Grid.Row="1" Background="{StaticResource Card2}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"
+            IsVisible="{Binding UpdateVisible}" Padding="22,10">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding UpdateText}" FontSize="12"/>
+        <ProgressBar Value="{Binding UpdateProgress}" Maximum="100"/>
+      </StackPanel>
+    </Border>
+
     <!-- ===================== contenuto -->
-    <ScrollViewer Grid.Column="1">
-      <StackPanel Margin="34,48,34,28" Spacing="22">
+    <ScrollViewer Grid.Row="2">
+      <StackPanel Margin="40,34,40,30" Spacing="26">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding PageTitle}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="Strumenti per FL Studio sviluppati da SNK Projects. Installazione e aggiornamenti automatici."
+                       FontSize="13" Foreground="{StaticResource Dim}"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="12" Foreground="{StaticResource Dim2}" VerticalAlignment="Bottom"/>
+        </Grid>
 
-        <StackPanel Spacing="4">
-          <TextBlock Text="Libreria plugin" FontSize="28" FontWeight="Bold"/>
-          <TextBlock Text="Scarica i plugin SNK Projects: si installano da soli in FL Studio." FontSize="14" Foreground="{StaticResource Dim}"/>
-        </StackPanel>
-
-        <!-- banner in evidenza -->
-        <Border CornerRadius="18" Height="168" ClipToBounds="True">
-          <Border.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-              <GradientStop Offset="0" Color="#2A0B12"/>
-              <GradientStop Offset="0.55" Color="#5A0F1F"/>
-              <GradientStop Offset="1" Color="#FF5A3D"/>
-            </LinearGradientBrush>
-          </Border.Background>
-          <Grid>
-            <Path Data="M0,120 C80,60 160,170 240,110 C320,50 400,160 480,100 C560,40 640,150 720,90 C800,30 880,140 960,80"
-                  Stroke="#55FFFFFF" StrokeThickness="3" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-40,0"/>
-            <Path Data="M0,130 C80,90 160,150 240,120 C320,90 400,150 480,115 C560,80 640,140 720,105 C800,70 880,130 960,95"
-                  Stroke="#30FFFFFF" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,30,-40,0"/>
-            <StackPanel Margin="28,0" VerticalAlignment="Center" Spacing="6">
-              <Border Background="#33FFFFFF" CornerRadius="20" Padding="10,3" HorizontalAlignment="Left">
-                <TextBlock Text="NUOVO" FontSize="11" FontWeight="Bold" LetterSpacing="2" Foreground="White"/>
-              </Border>
-              <TextBlock Text="SNK Tune" FontSize="36" FontWeight="Black" Foreground="White"/>
-              <TextBlock Text="Autotune con anteprima del pitch, voce e tonalità riconosciute in automatico." FontSize="14" Foreground="#DDFFFFFF"/>
-            </StackPanel>
-          </Grid>
-        </Border>
-
-        <TextBlock Text="TUTTI I PLUGIN" FontSize="11" FontWeight="Bold" LetterSpacing="3" Foreground="{StaticResource Dim}" Margin="0,6,0,-8"/>
+        <Border Height="1" Background="{StaticResource Line}"/>
 
         <ItemsControl ItemsSource="{Binding Plugins}">
           <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="14"/></ItemsPanelTemplate>
+            <ItemsPanelTemplate><StackPanel Spacing="16"/></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="local:PluginItem">
-              <Border Background="{StaticResource Card}" CornerRadius="16" Padding="18" BorderBrush="{StaticResource Line}" BorderThickness="1">
-                <Grid ColumnDefinitions="84,*,Auto" RowDefinitions="*,Auto">
-                  <Border Width="72" Height="72" CornerRadius="16" Background="{StaticResource Grad}" VerticalAlignment="Top">
-                    <TextBlock Text="{Binding Glyph}" FontSize="30" FontWeight="Black" Foreground="White"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" ClipToBounds="True">
+                <Grid ColumnDefinitions="320,*" RowDefinitions="*,Auto">
+                  <Border Grid.RowSpan="2" Background="#0A0A0A" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                    <Image Source="{Binding Thumb}" Stretch="UniformToFill" MinHeight="200"/>
                   </Border>
-                  <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center" Margin="4,0,16,0">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <TextBlock Text="{Binding Name}" FontSize="19" FontWeight="Bold"/>
-                      <Border Background="{Binding StatusBg}" CornerRadius="20" Padding="9,2" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding StatusFg}"/>
-                      </Border>
+
+                  <DockPanel Grid.Column="1" Margin="26,22,26,20">
+                    <!-- riga azioni -->
+                    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{Binding StatusDot}"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{StaticResource Dim}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="outline" Content="Disinstalla" IsVisible="{Binding IsInstalled}"
+                                IsEnabled="{Binding !IsBusy}" Click="Uninstall_Click" Tag="{Binding}"/>
+                        <Button Classes="primary" Content="{Binding ButtonText}" MinWidth="130" HorizontalContentAlignment="Center"
+                                IsEnabled="{Binding CanAct}" Click="Install_Click" Tag="{Binding}"/>
+                      </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Tagline}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+                      <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Description}" FontSize="13" LineHeight="20" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+                      <ItemsControl ItemsSource="{Binding Tags}" Margin="0,4,0,0">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="sys:String">
+                            <Border BorderBrush="{StaticResource Line2}" BorderThickness="1" CornerRadius="3" Padding="7,2" Margin="0,0,6,6">
+                              <TextBlock Text="{Binding}" FontSize="11" Foreground="{StaticResource Dim}"/>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
                     </StackPanel>
-                    <TextBlock Text="{Binding Tagline}" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding Description}" FontSize="13" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center" MinWidth="190">
-                    <Button Classes="primary" Content="{Binding ButtonText}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            IsEnabled="{Binding CanAct}" Click="Install_Click" Tag="{Binding}"/>
-                    <Button Classes="ghost" Content="Disinstalla" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            IsVisible="{Binding IsInstalled}" IsEnabled="{Binding !IsBusy}" Click="Uninstall_Click" Tag="{Binding}"/>
-                    <TextBlock Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource Dim}" HorizontalAlignment="Center"/>
-                  </StackPanel>
-                  <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="6" Margin="0,14,0,0" IsVisible="{Binding IsBusy}">
+                  </DockPanel>
+
+                  <StackPanel Grid.Row="1" Grid.Column="1" Margin="26,0,26,18" Spacing="6" IsVisible="{Binding IsBusy}">
                     <ProgressBar Value="{Binding Progress}" Maximum="100"/>
                     <TextBlock Text="{Binding ProgressText}" FontSize="11" Foreground="{StaticResource Dim}"/>
                   </StackPanel>
@@ -120,21 +111,31 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <!-- prossimamente -->
-        <Border CornerRadius="16" Padding="18" BorderBrush="{StaticResource Line}" BorderThickness="1">
-          <StackPanel Orientation="Horizontal" Spacing="16">
-            <Border Width="72" Height="72" CornerRadius="16" Background="{StaticResource Card2}">
-              <TextBlock Text="+" FontSize="30" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <StackPanel VerticalAlignment="Center" Spacing="4">
-              <TextBlock Text="Altri plugin in arrivo" FontSize="17" FontWeight="Bold"/>
-              <TextBlock Text="Quando SNK Projects pubblica un nuovo plugin compare qui da solo." FontSize="13" Foreground="{StaticResource Dim}"/>
-            </StackPanel>
+        <Border CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="26,22" Opacity="0.6"
+                IsVisible="{Binding !OnlyInstalled}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="IN SVILUPPO" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+            <TextBlock Text="Nuovi plugin compariranno qui automaticamente" FontSize="15" FontWeight="SemiBold"/>
           </StackPanel>
         </Border>
 
-        <TextBlock Text="{Binding Footer}" FontSize="11" Foreground="{StaticResource Dim}" Margin="0,6,0,0"/>
+        <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="13" Foreground="{StaticResource Dim}"/>
       </StackPanel>
     </ScrollViewer>
+
+    <!-- ===================== barra di stato -->
+    <Border Grid.Row="3" Background="{StaticResource Bar}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="22,0">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Ellipse Width="6" Height="6" Fill="{Binding FlDot}"/>
+          <TextBlock Text="{Binding FlStatus}" FontSize="11" Foreground="{StaticResource Dim}"/>
+          <Button Classes="outline" Padding="8,1" FontSize="11" Margin="6,0,0,0" Content="Apri FL Studio"
+                  IsVisible="{Binding FlFound}" Click="OpenFl_Click"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding Vst3Path}" FontSize="11" Foreground="{StaticResource Dim2}"
+                   VerticalAlignment="Center" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="2" Text="{Binding AppVersionText}" FontSize="11" Foreground="{StaticResource Dim2}" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
   </Grid>
 </Window>

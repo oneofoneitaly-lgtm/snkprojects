@@ -1,13 +1,18 @@
 {
+  "launcher": {
+    "version": "1.0.0",
+    "asset": "SNKProjects.exe"
+  },
   "plugins": [
     {
       "id": "snk-tune",
       "name": "SNK Tune",
-      "glyph": "T",
-      "tagline": "AUTOTUNE  ·  VST3  ·  FL Studio 12 → 2025",
-      "description": "Correzione dell'intonazione in tempo reale con anteprima del pitch. Riconosce da solo il tipo di voce e la tonalità del brano. Effetto robot (Hard) o naturale.",
+      "tagline": "Effetto  ·  Correzione intonazione",
+      "description": "Autotune in tempo reale con grafico del pitch. Riconosce il tipo di voce e la tonalità del brano, dalla correzione naturale all'effetto robotico. Confronto immediato tra originale e corretto.",
+      "tags": [ "VST3", "64-bit", "FL Studio 12 - 2025", "Stereo / Mono" ],
       "version": "1.0.0",
       "asset": "SNKTune-VST3-win64.zip",
+      "image": "snk-tune.png",
       "bundle": "SNK Tune.vst3"
     }
   ]

@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -26,16 +27,24 @@ public class CatalogEntry
 {
     [JsonPropertyName("id")] public string Id { get; set; } = "";
     [JsonPropertyName("name")] public string Name { get; set; } = "";
-    [JsonPropertyName("glyph")] public string Glyph { get; set; } = "S";
     [JsonPropertyName("tagline")] public string Tagline { get; set; } = "";
     [JsonPropertyName("description")] public string Description { get; set; } = "";
+    [JsonPropertyName("tags")] public List<string> Tags { get; set; } = new();
     [JsonPropertyName("version")] public string Version { get; set; } = "1.0.0";
     [JsonPropertyName("asset")] public string Asset { get; set; } = "";
+    [JsonPropertyName("image")] public string Image { get; set; } = "";
     [JsonPropertyName("bundle")] public string Bundle { get; set; } = "";
+}
+
+public class LauncherInfo
+{
+    [JsonPropertyName("version")] public string Version { get; set; } = "0.0.0";
+    [JsonPropertyName("asset")] public string Asset { get; set; } = "SNKProjects.exe";
 }
 
 public class Catalog
 {
+    [JsonPropertyName("launcher")] public LauncherInfo? Launcher { get; set; }
     [JsonPropertyName("plugins")] public List<CatalogEntry> Plugins { get; set; } = new();
 }
 
@@ -44,16 +53,14 @@ public class PluginItem : Observable
     public PluginItem(CatalogEntry e) { Entry = e; }
     public CatalogEntry Entry { get; }
     public string Name => Entry.Name;
-    public string Glyph => Entry.Glyph;
-    public string Tagline => Entry.Tagline;
+    public string Tagline => Entry.Tagline.ToUpperInvariant();
     public string Description => Entry.Description;
+    public List<string> Tags => Entry.Tags;
+
+    Bitmap? thumb; public Bitmap? Thumb { get => thumb; set => Set(ref thumb, value); }
 
     string? installedVersion;
-    public string? InstalledVersion
-    {
-        get => installedVersion;
-        set { Set(ref installedVersion, value); RaiseState(); }
-    }
+    public string? InstalledVersion { get => installedVersion; set { Set(ref installedVersion, value); RaiseState(); } }
 
     bool isBusy; public bool IsBusy { get => isBusy; set { Set(ref isBusy, value); RaiseState(); } }
     double progress; public double Progress { get => progress; set => Set(ref progress, value); }
@@ -64,12 +71,16 @@ public class PluginItem : Observable
     public bool HasUpdate => IsInstalled && Launcher.CompareVersions(Entry.Version, InstalledVersion!) > 0;
     public bool CanAct => !IsBusy && (!IsInstalled || HasUpdate);
 
-    public string ButtonText => IsBusy ? "Installazione..." : !IsInstalled ? "Scarica e installa" : HasUpdate ? "Aggiorna" : "Installato ✓";
-    public string StatusText => Error != null ? "Errore" : IsBusy ? "In corso" : !IsInstalled ? "Non installato" : HasUpdate ? "Aggiornamento" : "Installato";
-    public IBrush StatusBg => new SolidColorBrush(Color.Parse(Error != null ? "#33FF2E4D" : !IsInstalled ? "#22FFFFFF" : HasUpdate ? "#33FF8A3D" : "#2235D07F"));
-    public IBrush StatusFg => new SolidColorBrush(Color.Parse(Error != null ? "#FF6B80" : !IsInstalled ? "#B0B0BC" : HasUpdate ? "#FFAA70" : "#4BE08F"));
-    public string VersionText => IsInstalled ? $"Installata v{InstalledVersion}  ·  ultima v{Entry.Version}" : $"Versione {Entry.Version}  ·  VST3 64-bit";
+    public string ButtonText => IsBusy ? "Attendere..." : !IsInstalled ? "Installa" : HasUpdate ? "Aggiorna" : "Installato";
+    public string StatusText =>
+        Error != null ? "Errore: " + Error :
+        IsBusy ? "Installazione in corso" :
+        !IsInstalled ? $"Non installato  ·  versione {Entry.Version}" :
+        HasUpdate ? $"Installata {InstalledVersion}  ·  disponibile {Entry.Version}" :
+        $"Installato  ·  versione {InstalledVersion}  ·  aggiornato";
+    public IBrush StatusDot => new SolidColorBrush(Color.Parse(
+        Error != null ? "#B0B0B0" : IsInstalled && !HasUpdate ? "#EDEDED" : IsInstalled ? "#9A9A9A" : "#4A4A4A"));
 
     void RaiseState() => Raise(nameof(IsInstalled), nameof(HasUpdate), nameof(CanAct), nameof(ButtonText),
-                               nameof(StatusText), nameof(StatusBg), nameof(StatusFg), nameof(VersionText));
+                               nameof(StatusText), nameof(StatusDot));
 }

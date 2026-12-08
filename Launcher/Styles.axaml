@@ -1,73 +1,88 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
-    <SolidColorBrush x:Key="Bg">#0B0B0F</SolidColorBrush>
-    <SolidColorBrush x:Key="Side">#101016</SolidColorBrush>
-    <SolidColorBrush x:Key="Card">#15151C</SolidColorBrush>
-    <SolidColorBrush x:Key="Card2">#1D1D27</SolidColorBrush>
-    <SolidColorBrush x:Key="Line">#2A2A36</SolidColorBrush>
-    <SolidColorBrush x:Key="Dim">#8A8A99</SolidColorBrush>
-    <SolidColorBrush x:Key="Txt">#F2F2F5</SolidColorBrush>
-    <SolidColorBrush x:Key="Accent">#FF2E4D</SolidColorBrush>
-    <LinearGradientBrush x:Key="Grad" StartPoint="0%,0%" EndPoint="100%,100%">
-      <GradientStop Offset="0" Color="#FF2E4D"/>
-      <GradientStop Offset="1" Color="#FF8A3D"/>
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Bg">#0E0E0E</SolidColorBrush>
+    <SolidColorBrush x:Key="Bar">#141414</SolidColorBrush>
+    <SolidColorBrush x:Key="Card">#161616</SolidColorBrush>
+    <SolidColorBrush x:Key="Card2">#1F1F1F</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#262626</SolidColorBrush>
+    <SolidColorBrush x:Key="Line2">#333333</SolidColorBrush>
+    <SolidColorBrush x:Key="Dim">#8C8C8C</SolidColorBrush>
+    <SolidColorBrush x:Key="Dim2">#5E5E5E</SolidColorBrush>
+    <SolidColorBrush x:Key="Txt">#EDEDED</SolidColorBrush>
   </Styles.Resources>
 
   <Style Selector="TextBlock">
     <Setter Property="Foreground" Value="{StaticResource Txt}"/>
   </Style>
 
-  <!-- pulsante principale con gradiente -->
+  <!-- pulsante principale: bianco pieno, testo nero -->
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{StaticResource Grad}"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Background" Value="#EDEDED"/>
+    <Setter Property="Foreground" Value="#0E0E0E"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="CornerRadius" Value="10"/>
-    <Setter Property="Padding" Value="18,10"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Padding" Value="18,9"/>
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="Cursor" Value="Hand"/>
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource Grad}"/>
-    <Setter Property="Opacity" Value="0.88"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Background" Value="#FFFFFF"/>
+    <Setter Property="Foreground" Value="#0E0E0E"/>
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#CFCFCF"/>
   </Style>
   <Style Selector="Button.primary:disabled /template/ ContentPresenter">
-    <Setter Property="Background" Value="#3A2A30"/>
-    <Setter Property="Foreground" Value="#B0B0B8"/>
+    <Setter Property="Background" Value="#262626"/>
+    <Setter Property="Foreground" Value="#8C8C8C"/>
   </Style>
 
-  <Style Selector="Button.ghost">
-    <Setter Property="Background" Value="{StaticResource Card2}"/>
+  <!-- pulsante secondario: solo bordo -->
+  <Style Selector="Button.outline">
+    <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{StaticResource Txt}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Line2}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="10"/>
-    <Setter Property="Padding" Value="14,10"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Padding" Value="16,8"/>
     <Setter Property="Cursor" Value="Hand"/>
   </Style>
+  <Style Selector="Button.outline:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1F1F1F"/>
+    <Setter Property="BorderBrush" Value="#4A4A4A"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+  </Style>
 
-  <!-- voci menu laterale -->
-  <Style Selector="Button.nav">
+  <!-- tab in alto -->
+  <Style Selector="Button.tab">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{StaticResource Dim}"/>
-    <Setter Property="HorizontalAlignment" Value="Stretch"/>
-    <Setter Property="HorizontalContentAlignment" Value="Left"/>
-    <Setter Property="CornerRadius" Value="10"/>
-    <Setter Property="Padding" Value="14,10"/>
-    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Padding" Value="2,0"/>
+    <Setter Property="Margin" Value="0,0,26,0"/>
+    <Setter Property="BorderThickness" Value="0,0,0,2"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Height" Value="56"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Cursor" Value="Hand"/>
   </Style>
-  <Style Selector="Button.nav.active">
-    <Setter Property="Background" Value="#22FF2E4D"/>
-    <Setter Property="Foreground" Value="White"/>
+  <Style Selector="Button.tab:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+  </Style>
+  <Style Selector="Button.tab.active">
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="BorderBrush" Value="#EDEDED"/>
   </Style>
 
   <Style Selector="ProgressBar">
-    <Setter Property="Foreground" Value="{StaticResource Grad}"/>
-    <Setter Property="Background" Value="{StaticResource Line}"/>
-    <Setter Property="Height" Value="6"/>
-    <Setter Property="MinHeight" Value="6"/>
-    <Setter Property="CornerRadius" Value="3"/>
+    <Setter Property="Foreground" Value="#EDEDED"/>
+    <Setter Property="Background" Value="#262626"/>
+    <Setter Property="Height" Value="3"/>
+    <Setter Property="MinHeight" Value="3"/>
+    <Setter Property="CornerRadius" Value="0"/>
   </Style>
 </Styles>

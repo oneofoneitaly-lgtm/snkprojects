@@ -8,9 +8,11 @@ e il primo plugin: **SNK Tune** (autotune).
 | ![launcher](docs/snk-projects-launcher.png) | ![plugin](docs/snk-tune.png) |
 
 ## Download
-Vai su **Releases → ultima versione** e scarica `SNK Projects.exe`.
-Aprilo (chiede i permessi di amministratore per scrivere nella cartella dei plugin) e premi
-**Scarica e installa** su SNK Tune.
+Vai su **Releases → ultima versione** e scarica `SNK-Projects-Windows.zip`.
+Estrai `SNK Projects.exe` dallo zip e aprilo (chiede i permessi di amministratore per scrivere nella cartella dei plugin) e premi
+**Installa** su SNK Tune.
+
+**Aggiornamenti automatici:** all'avvio (e ogni 30 minuti) SNK Projects controlla GitHub, si aggiorna da solo e aggiorna i plugin installati.
 
 Il plugin finisce in `C:\Program Files\Common Files\VST3\SNK Projects\`, la cartella VST3
 standard che FL Studio legge. In FL: Mixer → slot effetti → **SNK Tune**.
