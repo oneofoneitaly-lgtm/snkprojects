@@ -78,6 +78,40 @@
     <Setter Property="BorderBrush" Value="#EDEDED"/>
   </Style>
 
+  <!-- campi di testo -->
+  <Style Selector="TextBox.field">
+    <Setter Property="Background" Value="#0E0E0E"/>
+    <Setter Property="Foreground" Value="#EDEDED"/>
+    <Setter Property="BorderBrush" Value="#333333"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Padding" Value="12,9"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style Selector="TextBox.field:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#121212"/>
+    <Setter Property="BorderBrush" Value="#4A4A4A"/>
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#121212"/>
+    <Setter Property="BorderBrush" Value="#EDEDED"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+
+  <!-- link testuali -->
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="#8C8C8C"/>
+    <Setter Property="Padding" Value="0,4"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+  </Style>
+
   <Style Selector="ProgressBar">
     <Setter Property="Foreground" Value="#EDEDED"/>
     <Setter Property="Background" Value="#262626"/>

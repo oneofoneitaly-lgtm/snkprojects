@@ -11,7 +11,11 @@
         ExtendClientAreaTitleBarHeightHint="56"
         WindowStartupLocation="CenterScreen">
 
-  <Grid RowDefinitions="56,Auto,*,30">
+  <Grid>
+  <Grid RowDefinitions="56,Auto,*,30" IsHitTestVisible="{Binding IsUnlocked}">
+    <Grid.Effect>
+      <BlurEffect Radius="{Binding BlurRadius}"/>
+    </Grid.Effect>
 
     <!-- ===================== barra superiore -->
     <Border Grid.Row="0" Background="{StaticResource Bar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
@@ -23,8 +27,11 @@
             <Run Text=" PROJECTS" Foreground="{StaticResource Dim}" FontWeight="Normal"/>
           </TextBlock>
         </StackPanel>
-        <Button DockPanel.Dock="Right" Classes="outline" Padding="12,5" FontSize="12" VerticalAlignment="Center"
-                Content="Controlla aggiornamenti" Click="CheckUpdates_Click"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="{Binding UserEmail}" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+          <Button Classes="outline" Padding="10,5" FontSize="12" Content="Esci" Click="SignOut_Click" IsVisible="{Binding IsUnlocked}"/>
+          <Button Classes="outline" Padding="12,5" FontSize="12" Content="Controlla aggiornamenti" Click="CheckUpdates_Click"/>
+        </StackPanel>
         <StackPanel Orientation="Horizontal">
           <Button Classes="tab" Classes.active="{Binding !OnlyInstalled}" Content="Catalogo" Click="TabAll_Click"/>
           <Button Classes="tab" Classes.active="{Binding OnlyInstalled}" Content="Installati" Click="TabInstalled_Click"/>
@@ -137,5 +144,60 @@
         <TextBlock Grid.Column="2" Text="{Binding AppVersionText}" FontSize="11" Foreground="{StaticResource Dim2}" VerticalAlignment="Center"/>
       </Grid>
     </Border>
+  </Grid>
+
+  <!-- ===================== blocco accesso -->
+  <Grid IsVisible="{Binding IsLocked}" Background="#990B0B0B">
+    <Border Width="400" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="#F2161616" BorderBrush="{StaticResource Line2}" BorderThickness="1" CornerRadius="8" Padding="34,32">
+      <StackPanel Spacing="14">
+        <Border Width="58" Height="58" CornerRadius="29" BorderBrush="{StaticResource Line2}" BorderThickness="1"
+                HorizontalAlignment="Center" Background="#1F1F1F">
+          <Path Data="M7,11 V7.5 A5,5 0 0 1 17,7.5 V11 M5,11 H19 V21 H5 Z M12,14.5 V17.5" Stroke="#EDEDED" StrokeThickness="1.6"
+                StrokeLineCap="Round" StrokeJoin="Round" Width="22" Height="22" Stretch="Uniform"
+                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- scelta -->
+        <StackPanel Spacing="14" IsVisible="{Binding ShowChoice}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Accesso richiesto" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            <TextBlock Text="Registrati o accedi con il tuo account SNK Projects per scaricare e aggiornare i plugin."
+                       FontSize="13" Foreground="{StaticResource Dim}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="20"/>
+          </StackPanel>
+          <Button Classes="primary" Content="Registrati" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Register_Click" Margin="0,6,0,0"/>
+          <Button Classes="outline" Content="Accedi" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Login_Click"/>
+        </StackPanel>
+
+        <!-- modulo -->
+        <StackPanel Spacing="10" IsVisible="{Binding ShowForm}">
+          <TextBlock Text="{Binding FormTitle}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+          <TextBlock Text="EMAIL" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+          <TextBox Classes="field" Text="{Binding Email}" Watermark="nome@email.com" KeyDown="Field_KeyDown"/>
+          <StackPanel Spacing="10" IsVisible="{Binding ShowPassword}">
+            <TextBlock Text="PASSWORD" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+            <TextBox Classes="field" Text="{Binding Password}" PasswordChar="•" Watermark="Almeno 6 caratteri" KeyDown="Field_KeyDown"/>
+          </StackPanel>
+          <StackPanel Spacing="10" IsVisible="{Binding IsRegister}">
+            <TextBlock Text="CONFERMA PASSWORD" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+            <TextBox Classes="field" Text="{Binding Password2}" PasswordChar="•" KeyDown="Field_KeyDown"/>
+          </StackPanel>
+
+          <TextBlock Text="{Binding AuthError}" IsVisible="{Binding HasAuthError}" FontSize="12" Foreground="#FFFFFF"
+                     TextWrapping="Wrap" Margin="0,2,0,0"/>
+          <TextBlock Text="{Binding AuthInfo}" IsVisible="{Binding HasAuthInfo}" FontSize="12" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+
+          <Button Classes="primary" Content="{Binding SubmitText}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Click="Submit_Click" IsEnabled="{Binding AuthIdle}" Margin="0,6,0,0"/>
+
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+            <Button Classes="link" Content="Indietro" Click="Back_Click"/>
+            <Button Grid.Column="2" Classes="link" Content="Password dimenticata?" Click="Forgot_Click" IsVisible="{Binding IsLogin}"/>
+          </Grid>
+          <Button Classes="link" Content="{Binding SwitchText}" Click="Switch_Click" HorizontalAlignment="Center" IsVisible="{Binding !IsReset}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
   </Grid>
 </Window>

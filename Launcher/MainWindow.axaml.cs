@@ -26,7 +26,11 @@ public partial class MainWindow : Window
         });
         if (demo == null)
         {
-            Opened += async (_, _) => await Vm.LoadAsync();
+            Opened += async (_, _) =>
+            {
+                await Vm.InitAuthAsync();
+                await Vm.LoadAsync();
+            };
             // mentre il programma resta aperto controlla gli aggiornamenti ogni 30 minuti
             updateTimer.Tick += async (_, _) => await Vm.LoadAsync();
             updateTimer.Start();
@@ -52,6 +56,18 @@ public partial class MainWindow : Window
         try { Vm.Uninstall(p); }
         catch (Exception ex) { await ShowMessage("Impossibile disinstallare", ex.Message); }
     }
+
+    void Register_Click(object? s, RoutedEventArgs e) => Vm.Stage = "register";
+    void Login_Click(object? s, RoutedEventArgs e) => Vm.Stage = "login";
+    void Back_Click(object? s, RoutedEventArgs e) => Vm.Stage = "choice";
+    void Forgot_Click(object? s, RoutedEventArgs e) => Vm.Stage = "reset";
+    void Switch_Click(object? s, RoutedEventArgs e) => Vm.Stage = Vm.IsRegister ? "login" : "register";
+    async void Submit_Click(object? s, RoutedEventArgs e) => await Vm.SubmitAuthAsync();
+    async void Field_KeyDown(object? s, Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.Key == Avalonia.Input.Key.Enter) await Vm.SubmitAuthAsync();
+    }
+    void SignOut_Click(object? s, RoutedEventArgs e) => Vm.SignOut();
 
     void OpenFl_Click(object? s, RoutedEventArgs e) { if (Vm.Fl != null) SNKProjects.Launcher.OpenFl(Vm.Fl); }
     void TabAll_Click(object? s, RoutedEventArgs e) => Vm.OnlyInstalled = false;

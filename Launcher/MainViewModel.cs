@@ -36,6 +36,93 @@ public class MainViewModel : Observable
     string updateText = ""; public string UpdateText { get => updateText; set => Set(ref updateText, value); }
     double updateProgress; public double UpdateProgress { get => updateProgress; set => Set(ref updateProgress, value); }
 
+    // ---------------- account
+    bool isLocked = true;
+    public bool IsLocked { get => isLocked; set { Set(ref isLocked, value); Raise(nameof(BlurRadius), nameof(IsUnlocked)); } }
+    public bool IsUnlocked => !IsLocked;
+    public double BlurRadius => IsLocked ? 26 : 0;
+    string userEmail = ""; public string UserEmail { get => userEmail; set => Set(ref userEmail, value); }
+
+    // fasi: choice (lucchetto + due pulsanti), login, register, reset
+    string stage = "choice";
+    public string Stage
+    {
+        get => stage;
+        set
+        {
+            Set(ref stage, value); AuthError = ""; AuthInfo = "";
+            Raise(nameof(ShowChoice), nameof(ShowForm), nameof(IsRegister), nameof(IsLogin), nameof(IsReset),
+                  nameof(ShowPassword), nameof(FormTitle), nameof(SubmitText), nameof(SwitchText));
+        }
+    }
+    public bool ShowChoice => Stage == "choice";
+    public bool ShowForm => Stage != "choice";
+    public bool IsRegister => Stage == "register";
+    public bool IsLogin => Stage == "login";
+    public bool IsReset => Stage == "reset";
+    public bool ShowPassword => Stage != "reset";
+    public string FormTitle => Stage switch { "register" => "Crea il tuo account", "reset" => "Recupera password", _ => "Accedi" };
+    public string SubmitText => Stage switch { "register" => "Crea account", "reset" => "Invia email di recupero", _ => "Accedi" };
+    public string SwitchText => Stage == "register" ? "Hai già un account? Accedi" : "Non hai un account? Registrati";
+
+    string email = ""; public string Email { get => email; set => Set(ref email, value); }
+    string password = ""; public string Password { get => password; set => Set(ref password, value); }
+    string password2 = ""; public string Password2 { get => password2; set => Set(ref password2, value); }
+    string authError = ""; public string AuthError { get => authError; set { Set(ref authError, value); Raise(nameof(HasAuthError)); } }
+    public bool HasAuthError => AuthError.Length > 0;
+    string authInfo = ""; public string AuthInfo { get => authInfo; set { Set(ref authInfo, value); Raise(nameof(HasAuthInfo)); } }
+    public bool HasAuthInfo => AuthInfo.Length > 0;
+    bool authBusy; public bool AuthBusy { get => authBusy; set { Set(ref authBusy, value); Raise(nameof(AuthIdle)); } }
+    public bool AuthIdle => !AuthBusy;
+
+    public async Task InitAuthAsync()
+    {
+        // servizio account non ancora configurato: niente blocco, altrimenti nessuno potrebbe entrare
+        if (!Auth.Configured) { IsLocked = false; return; }
+        var s = await Auth.RestoreAsync();
+        if (s != null) Unlock(s);
+    }
+
+    void Unlock(Auth.Session s)
+    {
+        UserEmail = s.Email;
+        Password = Password2 = "";
+        IsLocked = false;
+        _ = AutoUpdateAsync();
+    }
+
+    public async Task SubmitAuthAsync()
+    {
+        AuthError = ""; AuthInfo = "";
+        if (!Email.Contains('@') || !Email.Contains('.')) { AuthError = "Inserisci un'email valida."; return; }
+        if (Stage != "reset" && Password.Length < 6) { AuthError = "La password deve avere almeno 6 caratteri."; return; }
+        if (Stage == "register" && Password != Password2) { AuthError = "Le due password non coincidono."; return; }
+        AuthBusy = true;
+        try
+        {
+            switch (Stage)
+            {
+                case "register": Unlock(await Auth.SignUpAsync(Email, Password)); break;
+                case "login":    Unlock(await Auth.SignInAsync(Email, Password)); break;
+                case "reset":
+                    await Auth.SendPasswordResetAsync(Email);
+                    AuthInfo = "Ti abbiamo mandato un'email per reimpostare la password.";
+                    break;
+            }
+        }
+        catch (AuthException ex) { AuthError = ex.Message; }
+        catch (Exception) { AuthError = "Nessuna connessione. Controlla internet e riprova."; }
+        finally { AuthBusy = false; }
+    }
+
+    public void SignOut()
+    {
+        Auth.SignOut();
+        UserEmail = "";
+        Stage = "choice";
+        IsLocked = true;
+    }
+
     /** chiamato quando l'aggiornamento del launcher e' pronto: la finestra si chiude e riparte */
     public Action? RequestRestart;
 
@@ -86,6 +173,7 @@ public class MainViewModel : Observable
             }
         }
 
+        if (IsLocked) return;
         foreach (var p in all.Where(p => p.HasUpdate && !p.IsBusy).ToList())
             await InstallAsync(p);
     }
