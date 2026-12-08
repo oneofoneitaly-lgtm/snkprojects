@@ -4,6 +4,7 @@
 #include "PluginEditor.h"
 
 using namespace juce;
+using snkui::snkFont;
 
 // ============================================================ LookAndFeel
 snkui::LookAndFeel::LookAndFeel()
@@ -134,7 +135,7 @@ void PitchGraph::paint (Graphics& g)
         if ((n % 12 + 12) % 12 == 0 || inScale)
         {
             g.setColour ((n % 12 + 12) % 12 == 0 ? text : dim);
-            g.setFont (FontOptions (10.0f));
+            g.setFont (snkFont (10.0f));
             g.drawText (String (snk::noteName (n)) + String (n / 12 - 1), Rectangle<float> (area.getX(), y0, labelW - 8, y1 - y0),
                         Justification::centredRight);
         }
@@ -162,7 +163,7 @@ void PitchGraph::paint (Graphics& g)
     g.restoreState();
 
     // legenda
-    g.setFont (FontOptions (10.0f).withKerningFactor (0.08f));
+    g.setFont (snkFont (10.0f, false, 0.08f));
     auto leg = Rectangle<int> ((int) plot.getRight() - 230, (int) area.getY() + 10, 218, 12);
     g.setColour (accent); g.fillRect (leg.getRight() - 84, leg.getCentreY(), 12, 2);
     g.drawText ("CORRETTO", leg.removeFromRight (66), Justification::right);
@@ -183,7 +184,7 @@ static void setupKnob (Slider& s, Label& l, const String& name, Component& paren
     parent.addAndMakeVisible (s);
     l.setText (name, dontSendNotification);
     l.setJustificationType (Justification::centred);
-    l.setFont (FontOptions (10.5f, Font::bold).withKerningFactor (0.12f));
+    l.setFont (snkFont (10.5f, true, 0.12f));
     l.setColour (Label::textColourId, snkui::dim);
     parent.addAndMakeVisible (l);
 }
@@ -193,7 +194,7 @@ static void setupCombo (ComboBox& c, Label& l, const String& name, const StringA
     c.addItemList (items, 1);
     parent.addAndMakeVisible (c);
     l.setText (name, dontSendNotification);
-    l.setFont (FontOptions (10.5f, Font::bold).withKerningFactor (0.12f));
+    l.setFont (snkFont (10.5f, true, 0.12f));
     l.setColour (Label::textColourId, snkui::dim);
     parent.addAndMakeVisible (l);
 }
@@ -292,12 +293,12 @@ void SNKTuneEditor::paint (Graphics& g)
     g.setColour (line); g.drawHorizontalLine (headArea.getBottom() - 1, 0.0f, (float) getWidth());
     auto head = headArea.reduced (22, 12);
     g.setColour (text);
-    g.setFont (FontOptions (22.0f, Font::bold).withKerningFactor (0.06f));
+    g.setFont (snkFont (22.0f, true, 0.06f));
     g.drawText ("SNK TUNE", head.removeFromLeft (128), Justification::centredLeft);
     g.setColour (line); g.fillRect (head.getX(), head.getCentreY() - 10, 1, 20);
     head.removeFromLeft (14);
     g.setColour (dim);
-    g.setFont (FontOptions (10.5f, Font::bold).withKerningFactor (0.14f));
+    g.setFont (snkFont (10.5f, true, 0.14f));
     g.drawText ("SNK PROJECTS", head.removeFromLeft (130), Justification::centredLeft);
 
     // meter di ingresso
@@ -305,14 +306,14 @@ void SNKTuneEditor::paint (Graphics& g)
     g.setColour (line); g.fillRect (meter.toFloat());
     g.setColour (accent);
     g.fillRect (meter.toFloat().withWidth ((float) meter.getWidth() * jlimit (0.0f, 1.0f, level)));
-    g.setColour (dim); g.setFont (FontOptions (9.5f, Font::bold).withKerningFactor (0.12f));
+    g.setColour (dim); g.setFont (snkFont (9.5f, true, 0.12f));
     g.drawText ("INPUT", meter.translated (0, -14).withHeight (12), Justification::left);
 
     // pannello nota
     g.setColour (panel); g.fillRoundedRectangle (noteArea.toFloat(), 4.0f);
     g.setColour (line); g.drawRoundedRectangle (noteArea.toFloat().reduced (0.5f), 4.0f, 1.0f);
     auto na = noteArea.reduced (16);
-    g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold).withKerningFactor (0.12f));
+    g.setColour (dim); g.setFont (snkFont (10.0f, true, 0.12f));
     g.drawText ("NOTA", na.removeFromTop (16), Justification::centred);
 
     const float in = graph.lastIn, out = graph.lastOut;
@@ -326,9 +327,9 @@ void SNKTuneEditor::paint (Graphics& g)
         cents = (in - (float) nIn) * 100.0f;
         inTxt = String (snk::noteName (nIn)) + String (nIn / 12 - 1) + "  " + (cents >= 0 ? "+" : "") + String ((int) cents) + " c";
     }
-    g.setColour (text); g.setFont (FontOptions (52.0f));
+    g.setColour (text); g.setFont (snkFont (52.0f));
     g.drawText (noteTxt, na.removeFromTop (70), Justification::centred);
-    g.setColour (dim); g.setFont (FontOptions (12.0f));
+    g.setColour (dim); g.setFont (snkFont (12.0f));
     g.drawText ("voce: " + inTxt, na.removeFromTop (20), Justification::centred);
 
     // barra stonatura
@@ -346,7 +347,7 @@ void SNKTuneEditor::paint (Graphics& g)
         g.setColour (std::abs (cents) < 10 ? accent : accent2);
         g.fillRect (x - 2.0f, bar.getCentreY() - 8.0f, 4.0f, 16.0f);
     }
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.setColour (dim); g.setFont (snkFont (10.0f));
     g.drawText ("-50", bar.toNearestInt().translated (0, 12), Justification::left);
     g.drawText ("+50", bar.toNearestInt().translated (0, 12), Justification::right);
 
@@ -366,10 +367,10 @@ void SNKTuneEditor::paint (Graphics& g)
     auto infoRow = [&] (const String& k, const String& v, bool isAuto)
     {
         auto r = na.removeFromTop (20);
-        g.setFont (FontOptions (10.0f, Font::bold).withKerningFactor (0.12f)); g.setColour (dim);
+        g.setFont (snkFont (10.0f, true, 0.12f)); g.setColour (dim);
         g.drawText (k, r, Justification::left);
         juce::ignoreUnused (isAuto);
-        g.setFont (FontOptions (13.0f, Font::bold)); g.setColour (text);
+        g.setFont (snkFont (13.0f, true)); g.setColour (text);
         g.drawText (v, r, Justification::right);
     };
     infoRow ("VOCE", voiceTxt, autoVoice);
@@ -377,7 +378,7 @@ void SNKTuneEditor::paint (Graphics& g)
 
     // footer firma
     auto foot = getLocalBounds().removeFromBottom (26).reduced (22, 0);
-    g.setColour (dim2); g.setFont (FontOptions (10.5f));
+    g.setColour (dim2); g.setFont (snkFont (10.5f));
     g.drawText (String (CharPointer_UTF8 ("\xc2\xa9 SNK Projects")) + "  -  SNK Tune v" + JucePlugin_VersionString,
                 foot, Justification::centredLeft);
     g.drawText ("snkstudio.it", foot, Justification::centredRight);

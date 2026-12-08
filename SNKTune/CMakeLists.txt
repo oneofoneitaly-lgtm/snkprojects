@@ -18,7 +18,7 @@ else()
     include(FetchContent)
     FetchContent_Declare(juce
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-        GIT_TAG 8.0.15
+        GIT_TAG 7.0.12
         GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(juce)
 endif()
@@ -48,7 +48,8 @@ target_sources(SNKTune PRIVATE
 target_compile_definitions(SNKTune PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
-    JUCE_VST3_CAN_REPLACE_VST2=0)
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0)
 
 target_link_libraries(SNKTune
     PRIVATE juce::juce_audio_utils juce::juce_dsp

@@ -7,6 +7,14 @@
 
 namespace snkui
 {
+    /** carattere compatibile JUCE 7 */
+    inline juce::Font snkFont (float size, bool bold = false, float kerning = 0.0f)
+    {
+        juce::Font f (size, bold ? juce::Font::bold : juce::Font::plain);
+        f.setExtraKerningFactor (kerning);
+        return f;
+    }
+
     const juce::Colour bg      { 0xff0e0e0e };
     const juce::Colour panel   { 0xff161616 };
     const juce::Colour panel2  { 0xff1f1f1f };
@@ -25,10 +33,10 @@ namespace snkui
                                float start, float end, juce::Slider&) override;
         void drawComboBox (juce::Graphics&, int w, int h, bool down, int, int, int, int, juce::ComboBox&) override;
         void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
-        juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::Font (juce::FontOptions (14.0f)); }
+        juce::Font getComboBoxFont (juce::ComboBox&) override { return snkFont (14.0f); }
         juce::Font getTextButtonFont (juce::TextButton&, int h) override
         {
-            return juce::Font (juce::FontOptions (juce::jmin (13.0f, (float) h * 0.42f), juce::Font::bold).withKerningFactor (0.08f));
+            return snkFont (juce::jmin (13.0f, (float) h * 0.42f), true, 0.08f);
         }
     };
 }
