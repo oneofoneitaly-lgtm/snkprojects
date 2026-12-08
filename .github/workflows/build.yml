@@ -1,0 +1,74 @@
+name: Build SNK Projects
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---------------- SNK Tune (VST3)
+      - name: Configura SNK Tune
+        run: cmake -S SNKTune -B build-tune -G "Visual Studio 17 2022" -A x64
+
+      - name: Compila SNK Tune
+        run: cmake --build build-tune --config Release --target SNKTune_VST3 --parallel
+
+      - name: Impacchetta SNK Tune
+        shell: pwsh
+        run: |
+          $bundle = "build-tune/SNKTune_artefacts/Release/VST3/SNK Tune.vst3"
+          if (!(Test-Path $bundle)) { throw "VST3 non trovato" }
+          Compress-Archive -Path $bundle -DestinationPath SNKTune-VST3-win64.zip -Force
+
+      # ---------------- launcher SNK Projects.exe
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Compila SNK Projects.exe
+        shell: pwsh
+        run: |
+          (Get-Content Launcher/Launcher.cs) -replace '__REPO__', '${{ github.repository }}' | Set-Content Launcher/Launcher.cs
+          dotnet publish Launcher/SNKProjects.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true -p:Version=$env:VERSION -o out
+          Copy-Item out/SNKProjects.exe "SNK Projects.exe"
+
+      # ---------------- catalogo con la versione di questa build
+      - name: Catalogo
+        shell: pwsh
+        run: |
+          $c = Get-Content catalog.json -Raw | ConvertFrom-Json
+          foreach ($p in $c.plugins) { $p.version = $env:VERSION }
+          $c | ConvertTo-Json -Depth 5 | Set-Content catalog.json -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SNK-Projects-${{ env.VERSION }}
+          path: |
+            SNK Projects.exe
+            SNKTune-VST3-win64.zip
+
+      - name: Pubblica release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: SNK Projects v${{ env.VERSION }}
+          make_latest: true
+          body: |
+            Scarica **SNK Projects.exe**, aprilo e premi "Scarica e installa" su SNK Tune.
+            Il plugin viene installato da solo in FL Studio (cartella VST3).
+          files: |
+            SNK Projects.exe
+            SNKTune-VST3-win64.zip
+            catalog.json

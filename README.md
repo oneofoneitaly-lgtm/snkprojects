@@ -1,1 +1,34 @@
-# nskprojects
+# SNK Projects
+
+Launcher **SNK Projects.exe** per installare i plugin SNK Projects in FL Studio con un clic,
+e il primo plugin: **SNK Tune** (autotune).
+
+| SNK Projects (launcher) | SNK Tune (plugin) |
+|---|---|
+| ![launcher](docs/snk-projects-launcher.png) | ![plugin](docs/snk-tune.png) |
+
+## Download
+Vai su **Releases → ultima versione** e scarica `SNK Projects.exe`.
+Aprilo (chiede i permessi di amministratore per scrivere nella cartella dei plugin) e premi
+**Scarica e installa** su SNK Tune.
+
+Il plugin finisce in `C:\Program Files\Common Files\VST3\SNK Projects\`, la cartella VST3
+standard che FL Studio legge. In FL: Mixer → slot effetti → **SNK Tune**.
+Se non compare subito: *Opzioni → Gestisci plugin → Trova plugin* (solo la prima volta).
+
+## SNK Tune
+- Autotune in tempo reale (rilevamento YIN + pitch shift in fase con la voce)
+- **Anteprima**: grafico del pitch originale (grigio) e corretto (rosso), nota attuale, stonatura in cent
+- Pulsante **AUTOTUNE ON/OFF** per ascoltare prima/dopo
+- **Voce automatica**: riconosce da solo basso, baritono, tenore, contralto, mezzosoprano, soprano
+- **Tonalità automatica (AUTO)**: capisce la tonalità del brano mentre canti
+- Velocità (0 ms = effetto robot), Forza, Mix, preset HARD / MEDIO / NATURALE
+- VST3 64-bit: FL Studio 12, 20, 21, 2024, 2025 (Windows)
+
+## Struttura
+- `SNKTune/` – plugin (C++ / JUCE), motore DSP in `Source/SNKTuneDSP.h`
+- `Launcher/` – SNK Projects.exe (C# / .NET 8 / Avalonia)
+- `catalog.json` – elenco dei plugin mostrati nel launcher (aggiungine qui di nuovi)
+- `.github/workflows/build.yml` – compila tutto e pubblica la release a ogni push
+
+© SNK Projects
