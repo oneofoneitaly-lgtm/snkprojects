@@ -131,6 +131,54 @@
       "asset": "SNKGateClean-VST3-win64.zip",
       "image": "snk-gate-clean.png",
       "bundle": "SNK Gate Clean.vst3"
+    },
+    {
+      "id": "snk-vocal-suite",
+      "name": "SNK Vocal Suite",
+      "tagline": "Effetto  ·  Mix e master voce automatico",
+      "description": "Tutta la catena voce in un plugin: gate, tune, pulizia, EQ, carattere, riverbero e delay, clipper e master. 40 preset completi (Trap, Rap, Drill, Melodica, Pop, R&B, Lo-Fi, Rock, FX). Premi ANALIZZA VOCE: riconosce la tua voce e mette da solo il preset migliore, gia' corretto. Poi cambi quello che vuoi.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKVocalSuite-VST3-win64.zip",
+      "image": "snk-vocal-suite.png",
+      "bundle": "SNK Vocal Suite.vst3"
+    },
+    {
+      "id": "snk-flow",
+      "name": "SNK Flow",
+      "tagline": "Effetto  ·  Arrangiatore voce",
+      "description": "Trascina una voce gia' registrata (o registrala da FL) e premi GENERA: crea un flow nuovo ogni volta con ripetizioni, rullate, reverse, rallentamenti, pitch, stacchi ed eco, a tempo col progetto. Ogni battuta e ogni sedicesimo si modifica, si blocca o si rifa'. Esporta in WAV o trascina in FL.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKFlow-VST3-win64.zip",
+      "image": "snk-flow.png",
+      "bundle": "SNK Flow.vst3"
+    },
+    {
+      "id": "snk-melody",
+      "name": "SNK Melody",
+      "tagline": "Strumento  ·  Generatore melodie",
+      "description": "Premi GENERA e hai una melodia con accordi per iniziare il beat: 8 generi, tutte le tonalita', 6 scale e 8 suoni. VARIA per cambiarla un po', avanti e indietro tra le idee, piano roll modificabile. Trascina in FL melodia e accordi in MIDI o l'audio in WAV.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Strumento + MIDI"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKMelody-VST3-win64.zip",
+      "image": "snk-melody.png",
+      "bundle": "SNK Melody.vst3"
     }
   ]
 }

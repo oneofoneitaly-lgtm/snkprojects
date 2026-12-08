@@ -77,3 +77,21 @@ Cambia l'altezza della voce di ±12 semitoni mantenendo la durata, con controllo
 Pulisce la voce tra una frase e l'altra: gate con lookahead, respiri abbassati invece che tagliati, togli rimbombo e tasto Impara rumore che trova la soglia da solo.
 
 ![SNK Gate & Clean](docs/snk-gate-clean.png)
+
+## SNK Vocal Suite
+
+Tutta la catena voce in un plugin: gate, tune, pulizia, EQ, carattere, riverbero e delay, clipper e master. 40 preset completi (Trap, Rap, Drill, Melodica, Pop, R&B, Lo-Fi, Rock, FX). Premi ANALIZZA VOCE: riconosce la tua voce e mette da solo il preset migliore, gia' corretto. Poi cambi quello che vuoi.
+
+![SNK Vocal Suite](docs/snk-vocal-suite.png)
+
+## SNK Flow
+
+Trascina una voce gia' registrata (o registrala da FL) e premi GENERA: crea un flow nuovo ogni volta con ripetizioni, rullate, reverse, rallentamenti, pitch, stacchi ed eco, a tempo col progetto. Ogni battuta e ogni sedicesimo si modifica, si blocca o si rifa'. Esporta in WAV o trascina in FL.
+
+![SNK Flow](docs/snk-flow.png)
+
+## SNK Melody
+
+Premi GENERA e hai una melodia con accordi per iniziare il beat: 8 generi, tutte le tonalita', 6 scale e 8 suoni. VARIA per cambiarla un po', avanti e indietro tra le idee, piano roll modificabile. Trascina in FL melodia e accordi in MIDI o l'audio in WAV.
+
+![SNK Melody](docs/snk-melody.png)
