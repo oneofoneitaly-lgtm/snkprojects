@@ -39,6 +39,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout MelodyProcessor::createLayou
     l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "chords", 1 }, "Accordi", true));
     l.add (cP ("sound", "Suono melodia", arr (snkml::soundNames(), snkml::numSounds), 1));
     l.add (cP ("csound", "Suono accordi", arr (snkml::soundNames(), snkml::numSounds), 4));
+    l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "follow", 1 }, "Segui FL", false));
     l.add (fP ("tone", "Tono", 0.0f, 100.0f, 55.0f, "%"));
     l.add (fP ("rev", "Riverbero", 0.0f, 100.0f, 30.0f, "%"));
     l.add (fP ("dly", "Delay", 0.0f, 100.0f, 20.0f, "%"));
@@ -227,12 +228,14 @@ void MelodyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     const float tone = p ("tone") * 0.01f;
     events.clear();
 
-    // tastiera / MIDI in ingresso: suona il suono della melodia
+    // note dal piano roll di FL: canale 2 (colore 2) = suono accordi, il resto = suono melodia
     for (const auto m : midi)
     {
         const auto msg = m.getMessage();
-        if (msg.isNoteOn()) events.push_back ({ m.samplePosition, true, msg.getNoteNumber(), msg.getFloatVelocity(), false });
-        else if (msg.isNoteOff()) events.push_back ({ m.samplePosition, false, msg.getNoteNumber(), 0, false });
+        const bool ch2 = msg.getChannel() == 2;
+        if (msg.isNoteOn()) events.push_back ({ m.samplePosition, true, msg.getNoteNumber(), msg.getFloatVelocity(), ch2 });
+        else if (msg.isNoteOff()) events.push_back ({ m.samplePosition, false, msg.getNoteNumber(), 0, ch2 });
+        else if (msg.isAllNotesOff() || msg.isAllSoundOff()) synth.allOff();
     }
     midi.clear();
 
@@ -248,8 +251,10 @@ void MelodyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
 
     // ASCOLTA: suona sempre tutta la melodia col suo tempo, anche se FL e' in play su un pattern corto
     const bool prev = preview.load();
-    const bool running = playing || prev;
-    const int mode = prev ? 2 : playing ? 1 : 0;
+    // SEGUI FL spento (default): con FL in play suonano solo le note del piano roll / della playlist
+    const bool follow = p ("follow") > 0.5f;
+    const bool running = (playing && follow) || prev;
+    const int mode = prev ? 2 : (playing && follow) ? 1 : 0;
     if (mode != lastMode) { synth.allOff(); if (mode == 2) internalBeat = 0; if (mode == 0) playBeat = -1.0; }
     lastMode = mode;
     if (running)
@@ -269,7 +274,7 @@ void MelodyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
             {
                 for (double tt : { t, t + L })
                     if (tt >= a && tt < b)
-                        events.push_back ({ juce::jlimit (0, n - 1, (int) ((tt - a) * spb)), on, nt.pitch, nt.vel, nt.chord });
+                        events.push_back ({ juce::jlimit (0, n - 1, (int) ((tt - a) * spb)), on, nt.pitch, nt.vel, nt.chord, true });
             };
             if (! wasRunning) { /* parte da meta' nota: niente */ }
             for (auto& nt : playNotes)
@@ -298,15 +303,16 @@ void MelodyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         {
             const auto& e = events[i];
             const int ch = e.chord ? 2 : 1;
+            const bool fromPattern = e.fromPattern;
             if (e.on)
             {
                 synth.noteOn (e.note, e.vel, e.chord, e.chord ? csound : sound, tone);
-                midi.addEvent (juce::MidiMessage::noteOn (ch, e.note, juce::jlimit (0.01f, 1.0f, e.vel)), e.offset);
+                if (fromPattern) midi.addEvent (juce::MidiMessage::noteOn (ch, e.note, juce::jlimit (0.01f, 1.0f, e.vel)), e.offset);
             }
             else
             {
                 synth.noteOff (e.note, e.chord);
-                midi.addEvent (juce::MidiMessage::noteOff (ch, e.note), e.offset);
+                if (fromPattern) midi.addEvent (juce::MidiMessage::noteOff (ch, e.note), e.offset);
             }
         }
     }

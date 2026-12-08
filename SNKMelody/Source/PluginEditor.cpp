@@ -221,8 +221,9 @@ void DragBox::mouseDrag (const MouseEvent& e)
 // ====================================================================== editor
 MelodyPanel::MelodyPanel (MelodyProcessor& p)
     : proc (p), roll (p),
-      dragMel ("MELODIA", "MIDI - trascina nel piano roll o nella playlist", [&p] { return p.exportMidi (true, false); }),
-      dragChords ("ACCORDI", "MIDI - con il basso", [&p] { return p.exportMidi (false, true); }),
+      dragAll ("TUTTO", "melodia + accordi nel piano roll", [&p] { return p.exportMidi (true, true); }),
+      dragMel ("MELODIA", "solo melodia", [&p] { return p.exportMidi (true, false); }),
+      dragChords ("ACCORDI", "accordi con il basso", [&p] { return p.exportMidi (false, true); }),
       dragAudio ("AUDIO", "WAV col suono e gli effetti", [&p] { return p.exportWav(); })
 {
     setLookAndFeel (&lnf);
@@ -256,10 +257,13 @@ MelodyPanel::MelodyPanel (MelodyProcessor& p)
     fwdBtn.onClick = [this] { proc.forward(); roll.updateRange(); };
     playBtn.setClickingTogglesState (true);
     playBtn.onClick = [this] { proc.preview = playBtn.getToggleState(); };
-    playBtn.setTooltip ("Senti la melodia anche con FL fermo. Con FL in play suona sempre a tempo.");
-    for (auto* b : { &generateBtn, &varyBtn, &backBtn, &fwdBtn, &playBtn, &chordsBtn }) addAndMakeVisible (b);
+    playBtn.setTooltip ("Senti la melodia qui dentro, anche con FL fermo");
+    followBtn.setClickingTogglesState (true);
+    followAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (st, "follow", followBtn);
+    followBtn.setTooltip ("Acceso: la melodia suona da sola quando FL e' in play. Spento: suonano solo le note che metti nel piano roll di SNK Melody.");
+    for (auto* b : { &generateBtn, &varyBtn, &backBtn, &fwdBtn, &playBtn, &chordsBtn, &followBtn }) addAndMakeVisible (b);
     addAndMakeVisible (roll);
-    addAndMakeVisible (dragMel); addAndMakeVisible (dragChords); addAndMakeVisible (dragAudio);
+    addAndMakeVisible (dragAll); addAndMakeVisible (dragMel); addAndMakeVisible (dragChords); addAndMakeVisible (dragAudio);
     roll.updateRange();
     setSize (1240, 820);
     startTimerHz (30);
@@ -317,15 +321,17 @@ void MelodyPanel::paint (Graphics& g)
                 rollArea.reduced (18, 0).removeFromBottom (24), Justification::centredLeft);
     snkui::drawPanel (g, dragArea, "3  TRASCINA IN FL");
     g.setColour (snkui::dim); g.setFont (font (11.0f));
-    g.drawFittedText ("Tieni premuto su un riquadro e portalo in FL. I file restano anche in Documenti / SNK Projects / SNK Melody.",
-                      dragArea.reduced (18, 0).withTrimmedTop (34).removeFromLeft (230).withTrimmedBottom (10), Justification::topLeft, 4);
+    g.drawFittedText ("Apri il piano roll di SNK Melody in FL e trascinaci TUTTO: suona con questi suoni e la modifichi quando vuoi. I file restano in Documenti / SNK Projects / SNK Melody.",
+                      dragArea.reduced (18, 0).withTrimmedTop (34).removeFromLeft (250).withTrimmedBottom (6), Justification::topLeft, 5);
     snkui::drawFooter (g, getLocalBounds(), "SNK Melody", JucePlugin_VersionString);
 }
 
 void MelodyPanel::resized()
 {
     auto hdr = Rectangle<int> (0, 0, getWidth(), 70).reduced (22, 16);
-    playBtn.setBounds (hdr.removeFromRight (190));
+    playBtn.setBounds (hdr.removeFromRight (170));
+    hdr.removeFromRight (10);
+    followBtn.setBounds (hdr.removeFromRight (150));
 
     auto body = getLocalBounds().withTrimmedTop (86).withTrimmedBottom (36).reduced (22, 0);
     auto row1 = body.removeFromTop (196);
@@ -367,8 +373,9 @@ void MelodyPanel::resized()
     roll.setBounds (rollArea.reduced (16, 0).withTrimmedTop (34).withTrimmedBottom (26));
     {
         auto in = dragArea.reduced (18, 0).withTrimmedTop (34).withTrimmedBottom (14);
-        in.removeFromLeft (250);
-        const int w = (in.getWidth() - 24) / 3;
+        in.removeFromLeft (270);
+        const int w = (in.getWidth() - 36) / 4;
+        dragAll.setBounds (in.removeFromLeft (w)); in.removeFromLeft (12);
         dragMel.setBounds (in.removeFromLeft (w)); in.removeFromLeft (12);
         dragChords.setBounds (in.removeFromLeft (w)); in.removeFromLeft (12);
         dragAudio.setBounds (in);

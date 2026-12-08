@@ -77,7 +77,7 @@ private:
     double internalBeat = 0;
     std::atomic<int> audition { -1 };
     int audNote = -1, audLeft = 0; bool audChord = false;
-    struct Ev { int offset; bool on; int note; float vel; bool chord; };
+    struct Ev { int offset; bool on; int note; float vel; bool chord; bool fromPattern = false; };
     std::vector<Ev> events;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MelodyProcessor)
 };

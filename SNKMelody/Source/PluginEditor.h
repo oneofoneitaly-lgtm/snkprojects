@@ -68,10 +68,10 @@ private:
     snkui::LookAndFeel lnf;
     snkui::Knob density, tone, rev, dly, mvol, cvol, volume;
     Combo genre, key, scale, bars, octave, sound, csound;
-    juce::TextButton generateBtn { "GENERA" }, varyBtn { "VARIA" }, backBtn { "<" }, fwdBtn { ">" }, playBtn { "ASCOLTA" }, chordsBtn { "ACCORDI" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> chordsAtt;
+    juce::TextButton generateBtn { "GENERA" }, varyBtn { "VARIA" }, backBtn { "<" }, fwdBtn { ">" }, playBtn { "ASCOLTA" }, chordsBtn { "ACCORDI" }, followBtn { "SEGUI FL" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> chordsAtt, followAtt;
     PianoRoll roll;
-    DragBox dragMel, dragChords, dragAudio;
+    DragBox dragAll, dragMel, dragChords, dragAudio;
     juce::Rectangle<int> genArea, soundArea, rollArea, dragArea;
     int seenSeed = -1;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MelodyPanel)
