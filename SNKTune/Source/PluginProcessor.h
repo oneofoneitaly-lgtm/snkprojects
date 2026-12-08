@@ -58,6 +58,7 @@ public:
 private:
     snk::AutoTune tuner;
     juce::AudioBuffer<float> work;
+    bool prepared = false;
     int usedKey = 0; bool usedMinor = false; bool haveAutoKey = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SNKTuneProcessor)

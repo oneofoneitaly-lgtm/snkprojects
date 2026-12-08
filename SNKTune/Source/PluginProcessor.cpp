@@ -49,7 +49,11 @@ bool SNKTuneProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 
 void SNKTuneProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    tuner.prepare (sampleRate, juce::jmax (1, getTotalNumOutputChannels()));
+    // alcuni host chiamano prepare con valori non ancora validi
+    if (! (sampleRate >= 8000.0 && sampleRate <= 768000.0)) sampleRate = 44100.0;
+    samplesPerBlock = juce::jmax (16, samplesPerBlock);
+    tuner.prepare (sampleRate, juce::jmax (2, getTotalNumOutputChannels()));
+    prepared = true;
     setLatencySamples (tuner.getLatency());
     work.setSize (2, samplesPerBlock);
 }
@@ -59,7 +63,7 @@ void SNKTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     juce::ScopedNoDenormals noDenormals;
     const int numCh = juce::jmin (buffer.getNumChannels(), getTotalNumInputChannels());
     for (int c = numCh; c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, buffer.getNumSamples());
-    if (numCh == 0) return;
+    if (numCh == 0 || ! prepared) return;
 
     snk::TuneSettings s;
     s.key      = (int) apvts.getRawParameterValue ("key")->load();
