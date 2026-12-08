@@ -12,10 +12,11 @@ snkui::LookAndFeel::LookAndFeel()
     setColour (ComboBox::arrowColourId, accent);
     setColour (PopupMenu::backgroundColourId, panel2);
     setColour (PopupMenu::textColourId, text);
-    setColour (PopupMenu::highlightedBackgroundColourId, accent);
+    setColour (PopupMenu::highlightedBackgroundColourId, Colour (0xff2e2e2e));
     setColour (PopupMenu::highlightedTextColourId, Colours::white);
+    setColour (ComboBox::arrowColourId, dim);
     setColour (TextButton::textColourOffId, text);
-    setColour (TextButton::textColourOnId, Colours::white);
+    setColour (TextButton::textColourOnId, bg);
     setColour (Slider::textBoxTextColourId, text);
     setColour (Slider::textBoxOutlineColourId, Colours::transparentBlack);
     setColour (Label::textColourId, dim);
@@ -24,37 +25,43 @@ snkui::LookAndFeel::LookAndFeel()
 void snkui::LookAndFeel::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos,
                                            float start, float end, Slider&)
 {
-    auto b = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (6.0f);
+    auto b = Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (8.0f);
     const float r = jmin (b.getWidth(), b.getHeight()) * 0.5f;
     const auto c = b.getCentre();
     const float angle = start + pos * (end - start);
 
-    Path track; track.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, end, true);
-    g.setColour (line); g.strokePath (track, PathStrokeType (5.0f, PathStrokeType::curved, PathStrokeType::rounded));
+    Path track; track.addCentredArc (c.x, c.y, r - 2, r - 2, 0, start, end, true);
+    g.setColour (line); g.strokePath (track, PathStrokeType (2.0f, PathStrokeType::curved, PathStrokeType::butt));
+    Path val; val.addCentredArc (c.x, c.y, r - 2, r - 2, 0, start, angle, true);
+    g.setColour (accent); g.strokePath (val, PathStrokeType (2.0f, PathStrokeType::curved, PathStrokeType::butt));
 
-    Path val; val.addCentredArc (c.x, c.y, r - 3, r - 3, 0, start, angle, true);
-    g.setGradientFill (ColourGradient (accent2, c.x - r, c.y + r, accent, c.x + r, c.y - r, false));
-    g.strokePath (val, PathStrokeType (5.0f, PathStrokeType::curved, PathStrokeType::rounded));
+    // tacche
+    for (int i = 0; i <= 10; ++i)
+    {
+        const float a = start + (end - start) * (float) i / 10.0f;
+        const Point<float> p1 (c.x + std::sin (a) * (r + 3), c.y - std::cos (a) * (r + 3));
+        const Point<float> p2 (c.x + std::sin (a) * (r + 6), c.y - std::cos (a) * (r + 6));
+        g.setColour (i == 0 || i == 10 ? dim : dim2); g.drawLine ({ p1, p2 }, 1.0f);
+    }
 
-    const float kr = r - 11;
-    g.setGradientFill (ColourGradient (panel2.brighter (0.15f), c.x, c.y - kr, panel, c.x, c.y + kr, false));
-    g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
-    g.setColour (line); g.drawEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2, 1.0f);
+    const float kr = r - 9;
+    g.setColour (Colour (0xff1a1a1a)); g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
+    g.setColour (Colour (0xff303030)); g.drawEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2, 1.0f);
 
-    const Point<float> tip (c.x + std::sin (angle) * (kr - 6), c.y - std::cos (angle) * (kr - 6));
-    const Point<float> base (c.x + std::sin (angle) * (kr * 0.35f), c.y - std::cos (angle) * (kr * 0.35f));
-    g.setColour (text); g.drawLine ({ base, tip }, 3.0f);
+    const Point<float> tip (c.x + std::sin (angle) * (kr - 5), c.y - std::cos (angle) * (kr - 5));
+    const Point<float> base (c.x + std::sin (angle) * (kr * 0.45f), c.y - std::cos (angle) * (kr * 0.45f));
+    g.setColour (text); g.drawLine ({ base, tip }, 2.0f);
 }
 
 void snkui::LookAndFeel::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox&)
 {
     auto b = Rectangle<float> (0, 0, (float) w, (float) h).reduced (0.5f);
-    g.setColour (panel2); g.fillRoundedRectangle (b, 6.0f);
-    g.setColour (line);   g.drawRoundedRectangle (b, 6.0f, 1.0f);
+    g.setColour (panel2); g.fillRoundedRectangle (b, 3.0f);
+    g.setColour (line);   g.drawRoundedRectangle (b, 3.0f, 1.0f);
     Path arrow;
     const float ax = (float) w - 16, ay = (float) h * 0.5f;
-    arrow.addTriangle (ax - 5, ay - 2.5f, ax + 5, ay - 2.5f, ax, ay + 3.5f);
-    g.setColour (accent); g.fillPath (arrow);
+    arrow.startNewSubPath (ax - 4, ay - 2); arrow.lineTo (ax, ay + 2); arrow.lineTo (ax + 4, ay - 2);
+    g.setColour (dim); g.strokePath (arrow, PathStrokeType (1.3f));
 }
 
 void snkui::LookAndFeel::drawButtonBackground (Graphics& g, Button& b, const Colour&, bool over, bool down)
@@ -62,12 +69,12 @@ void snkui::LookAndFeel::drawButtonBackground (Graphics& g, Button& b, const Col
     auto r = b.getLocalBounds().toFloat().reduced (0.5f);
     const bool on = b.getToggleState();
     if (on)
-        g.setGradientFill (ColourGradient (accent, r.getX(), r.getY(), accent2, r.getRight(), r.getBottom(), false));
+        g.setColour (down ? Colour (0xffcfcfcf) : over ? Colours::white : accent);
     else
-        g.setColour (down ? panel2.brighter (0.2f) : over ? panel2.brighter (0.1f) : panel2);
-    g.fillRoundedRectangle (r, 6.0f);
-    g.setColour (on ? accent : line);
-    g.drawRoundedRectangle (r, 6.0f, 1.0f);
+        g.setColour (down ? panel2.brighter (0.15f) : over ? panel2.brighter (0.07f) : Colours::transparentBlack);
+    g.fillRoundedRectangle (r, 3.0f);
+    g.setColour (on ? accent : Colour (0xff333333));
+    g.drawRoundedRectangle (r, 3.0f, 1.0f);
 }
 
 // ============================================================ grafico
@@ -94,10 +101,11 @@ void PitchGraph::paint (Graphics& g)
 {
     using namespace snkui;
     auto b = getLocalBounds().toFloat();
-    g.setColour (panel); g.fillRoundedRectangle (b, 10.0f);
+    g.setColour (panel); g.fillRoundedRectangle (b, 4.0f);
+    g.setColour (line); g.drawRoundedRectangle (b.reduced (0.5f), 4.0f, 1.0f);
 
-    auto area = b.reduced (10.0f);
-    const float labelW = 34.0f;
+    auto area = b.reduced (1.0f);
+    const float labelW = 40.0f;
     auto plot = area.withTrimmedLeft (labelW);
     const float span = 14.0f;                         // semitoni visibili
     const float lo = std::round (centre) - span * 0.5f;
@@ -115,18 +123,19 @@ void PitchGraph::paint (Graphics& g)
         const float y0 = yOf ((float) n + 0.5f), y1 = yOf ((float) n - 0.5f);
         const bool inScale = mask[(size_t) ((n % 12 + 12) % 12)];
         const bool black = juce::String ("010100101010").substring ((n % 12 + 12) % 12, (n % 12 + 12) % 12 + 1) == "1";
-        g.setColour (inScale ? panel2.brighter (0.06f) : panel.darker (0.25f));
+        juce::ignoreUnused (black);
+        g.setColour (inScale ? Colour (0xff1b1b1b) : Colour (0xff121212));
         g.fillRect (Rectangle<float> (plot.getX(), y0, plot.getWidth(), y1 - y0));
-        g.setColour (line.withAlpha (0.6f));
+        g.setColour (Colour (0xff222222));
         g.drawHorizontalLine ((int) y1, plot.getX(), plot.getRight());
 
-        g.setColour (black ? Colour (0xff22222b) : Colour (0xffd8d8e0));
-        g.fillRect (Rectangle<float> (area.getX(), y0 + 1, labelW - 4, y1 - y0 - 1));
+        g.setColour (Colour (0xff131313));
+        g.fillRect (Rectangle<float> (area.getX(), y0, labelW, y1 - y0));
         if ((n % 12 + 12) % 12 == 0 || inScale)
         {
-            g.setColour (black ? text : Colours::black);
+            g.setColour ((n % 12 + 12) % 12 == 0 ? text : dim);
             g.setFont (FontOptions (10.0f));
-            g.drawText (String (snk::noteName (n)) + String (n / 12 - 1), Rectangle<float> (area.getX(), y0, labelW - 6, y1 - y0),
+            g.drawText (String (snk::noteName (n)) + String (n / 12 - 1), Rectangle<float> (area.getX(), y0, labelW - 8, y1 - y0),
                         Justification::centredRight);
         }
     }
@@ -145,15 +154,21 @@ void PitchGraph::paint (Graphics& g)
         }
         g.setColour (c); g.strokePath (p, PathStrokeType (thick, PathStrokeType::curved, PathStrokeType::rounded));
     };
-    drawCurve (false, dim.withAlpha (0.7f), 1.6f);
-    drawCurve (true, accent.withAlpha (0.25f), 7.0f);
-    drawCurve (true, accent, 2.4f);
+    g.setColour (Colour (0xff262626));
+    g.drawVerticalLine ((int) plot.getX(), area.getY(), area.getBottom());
+    drawCurve (false, dim2, 1.4f);
+    drawCurve (true, Colours::white.withAlpha (0.08f), 6.0f);
+    drawCurve (true, accent, 1.8f);
     g.restoreState();
 
     // legenda
-    g.setFont (FontOptions (11.0f));
-    g.setColour (dim);    g.drawText ("ORIGINALE", (int) plot.getRight() - 170, (int) area.getY() + 4, 80, 14, Justification::right);
-    g.setColour (accent); g.drawText ("SNK TUNE",  (int) plot.getRight() - 84,  (int) area.getY() + 4, 80, 14, Justification::right);
+    g.setFont (FontOptions (10.0f).withKerningFactor (0.08f));
+    auto leg = Rectangle<int> ((int) plot.getRight() - 230, (int) area.getY() + 10, 218, 12);
+    g.setColour (accent); g.fillRect (leg.getRight() - 84, leg.getCentreY(), 12, 2);
+    g.drawText ("CORRETTO", leg.removeFromRight (66), Justification::right);
+    leg.removeFromRight (30);
+    g.setColour (dim2); g.fillRect (leg.getRight() - 84, leg.getCentreY(), 12, 2);
+    g.setColour (dim); g.drawText ("ORIGINALE", leg.removeFromRight (66), Justification::right);
 }
 
 // ============================================================ editor
@@ -168,7 +183,8 @@ static void setupKnob (Slider& s, Label& l, const String& name, Component& paren
     parent.addAndMakeVisible (s);
     l.setText (name, dontSendNotification);
     l.setJustificationType (Justification::centred);
-    l.setFont (FontOptions (12.0f, Font::bold));
+    l.setFont (FontOptions (10.5f, Font::bold).withKerningFactor (0.12f));
+    l.setColour (Label::textColourId, snkui::dim);
     parent.addAndMakeVisible (l);
 }
 
@@ -177,7 +193,8 @@ static void setupCombo (ComboBox& c, Label& l, const String& name, const StringA
     c.addItemList (items, 1);
     parent.addAndMakeVisible (c);
     l.setText (name, dontSendNotification);
-    l.setFont (FontOptions (12.0f, Font::bold));
+    l.setFont (FontOptions (10.5f, Font::bold).withKerningFactor (0.12f));
+    l.setColour (Label::textColourId, snkui::dim);
     parent.addAndMakeVisible (l);
 }
 
@@ -233,7 +250,7 @@ SNKTuneEditor::SNKTuneEditor (SNKTuneProcessor& p) : AudioProcessorEditor (p), p
         }
     };
 
-    setSize (860, 540);
+    setSize (860, 556);
     startTimerHz (30);
 }
 
@@ -249,7 +266,7 @@ void SNKTuneEditor::timerCallback()
 {
     graph.update();
     level = jmax (proc.inputLevel.load(), level * 0.85f);
-    activeBtn.setButtonText (activeBtn.getToggleState() ? "AUTOTUNE  ON" : "AUTOTUNE  OFF  (originale)");
+    activeBtn.setButtonText (activeBtn.getToggleState() ? "AUTOTUNE ATTIVO" : "BYPASS  -  ORIGINALE");
     const bool autoK = autoKeyBtn.getToggleState();
     keyBox.setEnabled (! autoK); scaleBox.setEnabled (! autoK);
     keyBox.setAlpha (autoK ? 0.6f : 1.0f); scaleBox.setAlpha (autoK ? 0.6f : 1.0f);
@@ -270,26 +287,32 @@ void SNKTuneEditor::paint (Graphics& g)
     auto b = getLocalBounds();
 
     // header
-    auto head = b.removeFromTop (70).reduced (22, 12);
-    g.setGradientFill (ColourGradient (accent, (float) head.getX(), 0, accent2, (float) head.getX() + 220, 0, false));
-    g.setFont (FontOptions (34.0f, Font::bold));
-    g.drawText ("SNK TUNE", head.removeFromLeft (172), Justification::centredLeft);
+    auto headArea = b.removeFromTop (70);
+    g.setColour (Colour (0xff141414)); g.fillRect (headArea);
+    g.setColour (line); g.drawHorizontalLine (headArea.getBottom() - 1, 0.0f, (float) getWidth());
+    auto head = headArea.reduced (22, 12);
+    g.setColour (text);
+    g.setFont (FontOptions (22.0f, Font::bold).withKerningFactor (0.06f));
+    g.drawText ("SNK TUNE", head.removeFromLeft (128), Justification::centredLeft);
+    g.setColour (line); g.fillRect (head.getX(), head.getCentreY() - 10, 1, 20);
+    head.removeFromLeft (14);
     g.setColour (dim);
-    g.setFont (FontOptions (12.0f, Font::bold));
-    g.drawText ("BY SNK PROJECTS", head.removeFromLeft (130).withTrimmedTop (14), Justification::centredLeft);
+    g.setFont (FontOptions (10.5f, Font::bold).withKerningFactor (0.14f));
+    g.drawText ("SNK PROJECTS", head.removeFromLeft (130), Justification::centredLeft);
 
     // meter di ingresso
-    auto meter = head.removeFromRight (120).withSizeKeepingCentre (120, 6);
-    g.setColour (line); g.fillRoundedRectangle (meter.toFloat(), 3);
+    auto meter = head.removeFromRight (120).withSizeKeepingCentre (120, 3);
+    g.setColour (line); g.fillRect (meter.toFloat());
     g.setColour (accent);
-    g.fillRoundedRectangle (meter.toFloat().withWidth ((float) meter.getWidth() * jlimit (0.0f, 1.0f, level)), 3);
-    g.setColour (dim); g.setFont (FontOptions (10.0f));
+    g.fillRect (meter.toFloat().withWidth ((float) meter.getWidth() * jlimit (0.0f, 1.0f, level)));
+    g.setColour (dim); g.setFont (FontOptions (9.5f, Font::bold).withKerningFactor (0.12f));
     g.drawText ("INPUT", meter.translated (0, -14).withHeight (12), Justification::left);
 
     // pannello nota
-    g.setColour (panel); g.fillRoundedRectangle (noteArea.toFloat(), 10.0f);
-    auto na = noteArea.reduced (14);
-    g.setColour (dim); g.setFont (FontOptions (11.0f, Font::bold));
+    g.setColour (panel); g.fillRoundedRectangle (noteArea.toFloat(), 4.0f);
+    g.setColour (line); g.drawRoundedRectangle (noteArea.toFloat().reduced (0.5f), 4.0f, 1.0f);
+    auto na = noteArea.reduced (16);
+    g.setColour (dim); g.setFont (FontOptions (10.0f, Font::bold).withKerningFactor (0.12f));
     g.drawText ("NOTA", na.removeFromTop (16), Justification::centred);
 
     const float in = graph.lastIn, out = graph.lastOut;
@@ -303,20 +326,25 @@ void SNKTuneEditor::paint (Graphics& g)
         cents = (in - (float) nIn) * 100.0f;
         inTxt = String (snk::noteName (nIn)) + String (nIn / 12 - 1) + "  " + (cents >= 0 ? "+" : "") + String ((int) cents) + " c";
     }
-    g.setColour (text); g.setFont (FontOptions (54.0f, Font::bold));
+    g.setColour (text); g.setFont (FontOptions (52.0f));
     g.drawText (noteTxt, na.removeFromTop (70), Justification::centred);
     g.setColour (dim); g.setFont (FontOptions (12.0f));
     g.drawText ("voce: " + inTxt, na.removeFromTop (20), Justification::centred);
 
     // barra stonatura
     auto bar = na.removeFromTop (34).withSizeKeepingCentre (na.getWidth() - 10, 8).toFloat();
-    g.setColour (line); g.fillRoundedRectangle (bar, 4);
-    g.setColour (dim); g.fillRect (bar.getCentreX() - 1, bar.getY() - 4, 2.0f, bar.getHeight() + 8);
+    bar = bar.withSizeKeepingCentre (bar.getWidth(), 2.0f);
+    g.setColour (line); g.fillRect (bar);
+    for (int i = 0; i <= 10; ++i)
+    {
+        const float tx = bar.getX() + bar.getWidth() * (float) i / 10.0f;
+        g.setColour (i == 5 ? dim : dim2); g.fillRect (tx - 0.5f, bar.getY() - (i == 5 ? 7.0f : 3.0f), 1.0f, i == 5 ? 16.0f : 8.0f);
+    }
     if (in > 0)
     {
-        const float x = bar.getCentreX() + cents / 50.0f * bar.getWidth() * 0.5f;
-        g.setColour (std::abs (cents) < 10 ? Colour (0xff3ddc84) : accent);
-        g.fillEllipse (x - 7, bar.getCentreY() - 7, 14, 14);
+        const float x = bar.getCentreX() + jlimit (-50.0f, 50.0f, cents) / 50.0f * bar.getWidth() * 0.5f;
+        g.setColour (std::abs (cents) < 10 ? accent : accent2);
+        g.fillRect (x - 2.0f, bar.getCentreY() - 8.0f, 4.0f, 16.0f);
     }
     g.setColour (dim); g.setFont (FontOptions (10.0f));
     g.drawText ("-50", bar.toNearestInt().translated (0, 12), Justification::left);
@@ -338,9 +366,10 @@ void SNKTuneEditor::paint (Graphics& g)
     auto infoRow = [&] (const String& k, const String& v, bool isAuto)
     {
         auto r = na.removeFromTop (20);
-        g.setFont (FontOptions (11.0f, Font::bold)); g.setColour (dim);
+        g.setFont (FontOptions (10.0f, Font::bold).withKerningFactor (0.12f)); g.setColour (dim);
         g.drawText (k, r, Justification::left);
-        g.setFont (FontOptions (13.0f, Font::bold)); g.setColour (isAuto ? accent2 : text);
+        juce::ignoreUnused (isAuto);
+        g.setFont (FontOptions (13.0f, Font::bold)); g.setColour (text);
         g.drawText (v, r, Justification::right);
     };
     infoRow ("VOCE", voiceTxt, autoVoice);
@@ -348,7 +377,7 @@ void SNKTuneEditor::paint (Graphics& g)
 
     // footer firma
     auto foot = getLocalBounds().removeFromBottom (26).reduced (22, 0);
-    g.setColour (dim.withAlpha (0.7f)); g.setFont (FontOptions (11.0f));
+    g.setColour (dim2); g.setFont (FontOptions (10.5f));
     g.drawText (String (CharPointer_UTF8 ("\xc2\xa9 SNK Projects")) + "  -  SNK Tune v" + JucePlugin_VersionString,
                 foot, Justification::centredLeft);
     g.drawText ("snkstudio.it", foot, Justification::centredRight);
@@ -358,6 +387,7 @@ void SNKTuneEditor::resized()
 {
     auto b = getLocalBounds().reduced (22, 0);
     auto head = b.removeFromTop (70);
+    b.removeFromTop (18);
     activeBtn.setBounds (head.withTrimmedRight (140).removeFromRight (230).withSizeKeepingCentre (230, 34));
 
     b.removeFromBottom (26);

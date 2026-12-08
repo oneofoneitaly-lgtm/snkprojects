@@ -7,14 +7,15 @@
 
 namespace snkui
 {
-    const juce::Colour bg      { 0xff0b0b0f };
-    const juce::Colour panel   { 0xff15151c };
-    const juce::Colour panel2  { 0xff1d1d27 };
-    const juce::Colour line    { 0xff2a2a36 };
-    const juce::Colour accent  { 0xffff2e4d };
-    const juce::Colour accent2 { 0xffff8a3d };
-    const juce::Colour text    { 0xfff2f2f5 };
-    const juce::Colour dim     { 0xff8a8a99 };
+    const juce::Colour bg      { 0xff0e0e0e };
+    const juce::Colour panel   { 0xff161616 };
+    const juce::Colour panel2  { 0xff1f1f1f };
+    const juce::Colour line    { 0xff2a2a2a };
+    const juce::Colour accent  { 0xffededed };   // bianco
+    const juce::Colour accent2 { 0xff9a9a9a };   // grigio
+    const juce::Colour text    { 0xffededed };
+    const juce::Colour dim     { 0xff8c8c8c };
+    const juce::Colour dim2    { 0xff5e5e5e };
 
     class LookAndFeel : public juce::LookAndFeel_V4
     {
@@ -25,6 +26,10 @@ namespace snkui
         void drawComboBox (juce::Graphics&, int w, int h, bool down, int, int, int, int, juce::ComboBox&) override;
         void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
         juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::Font (juce::FontOptions (14.0f)); }
+        juce::Font getTextButtonFont (juce::TextButton&, int h) override
+        {
+            return juce::Font (juce::FontOptions (juce::jmin (13.0f, (float) h * 0.42f), juce::Font::bold).withKerningFactor (0.08f));
+        }
     };
 }
 
