@@ -68,6 +68,23 @@ public static class Launcher
         return null;
     }
 
+    /** anteprima grande del plugin (incorporata nel programma) */
+    public static async Task<byte[]?> LoadPreviewAsync(CatalogEntry e)
+    {
+        if (string.IsNullOrEmpty(e.Image)) return null;
+        try
+        {
+            var uri = new Uri($"avares://SNKProjects/Assets/preview/{e.Image}");
+            if (Avalonia.Platform.AssetLoader.Exists(uri))
+            {
+                using var s = Avalonia.Platform.AssetLoader.Open(uri);
+                using var ms = new MemoryStream(); await s.CopyToAsync(ms); return ms.ToArray();
+            }
+        }
+        catch { }
+        return await LoadImageAsync(e);
+    }
+
     // ------------------------------------------------------------------ aggiornamento automatico del launcher
     public static Version AppVersion
     {

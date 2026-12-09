@@ -37,6 +37,13 @@ public partial class MainWindow : Window
         }
     }
 
+    async void Guide_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is not PluginItem p) return;
+        p.GuideOpen = !p.GuideOpen;
+        if (p.GuideOpen) await MainViewModel.LoadPreviewAsync(p);
+    }
+
     async void Install_Click(object? sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is not PluginItem p) return;

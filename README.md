@@ -95,3 +95,15 @@ Trascina una voce gia' registrata (o registrala da FL) e premi GENERA: crea un f
 Premi GENERA e hai una melodia con accordi per iniziare il beat: 8 generi, tutte le tonalita', 6 scale e 8 suoni. VARIA per cambiarla un po', avanti e indietro tra le idee, piano roll modificabile. Trascina in FL melodia e accordi in MIDI o l'audio in WAV.
 
 ![SNK Melody](docs/snk-melody.png)
+
+## SNK Tape Stop
+
+Frenata a nastro per voce e tracce: pulsante manuale oppure automatico a fine battuta a tempo col brano. Stile nastro, vinile o turbo, ripartenza graduale, acuti e instabilita' regolabili.
+
+![SNK Tape Stop](docs/snk-tape-stop.png)
+
+## SNK Air
+
+Aria, presenza e brillantezza per la voce (stile Fresh Air): shelf morbido, campana sulle medie, eccitatore armonico e protezione anti-sibilanti. Preset Voce, Rap, Scura, Delicata.
+
+![SNK Air](docs/snk-air.png)

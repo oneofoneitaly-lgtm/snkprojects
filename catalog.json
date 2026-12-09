@@ -18,7 +18,19 @@
       "version": "1.0.0",
       "asset": "SNKTune-VST3-win64.zip",
       "image": "snk-tune.png",
-      "bundle": "SNK Tune.vst3"
+      "bundle": "SNK Tune.vst3",
+      "use": [
+        "Metti SNK Tune come primo effetto sulla traccia della voce.",
+        "Fai partire la voce: il plugin riconosce da solo il tipo di voce e la tonalità del brano.",
+        "Se serve correggi a mano TONALITA' e SCALA.",
+        "Muovi VELOCITA': lenta = naturale, veloce = effetto autotune. Guarda il grafico per vedere note originali e corrette."
+      ],
+      "setup": [
+        "Voce naturale: VELOCITA' lenta e FORZA 70-80%.",
+        "Effetto trap/robotico: VELOCITA' al massimo, FORZA 100% o tasto ROBOT.",
+        "Il pulsante in alto (BYPASS - ORIGINALE) ti fa confrontare con la voce non corretta.",
+        "Mettilo prima di SNK Vocal Chain."
+      ]
     },
     {
       "id": "snk-vocal-chain",
@@ -34,7 +46,18 @@
       "version": "1.0.0",
       "asset": "SNKVocalChain-VST3-win64.zip",
       "image": "snk-vocal-chain.png",
-      "bundle": "SNK Vocal Chain.vst3"
+      "bundle": "SNK Vocal Chain.vst3",
+      "use": [
+        "Mettilo subito dopo SNK Tune sulla traccia voce.",
+        "Scegli un preset: TRAP, RAP, POP, MELODICA o PULITA.",
+        "Canta o fai partire la voce: LIVELLO AUTO la porta al volume giusto.",
+        "Ritocca CORPO, PRESENZA e ARIA finché la voce sta bene col beat."
+      ],
+      "setup": [
+        "Se le S sono troppo taglienti alza S / SIBILANTI.",
+        "Se la voce è schiacciata abbassa COMPRESSIONE.",
+        "USCITA serve solo a regolare il volume finale."
+      ]
     },
     {
       "id": "snk-reverb-delay",
@@ -50,7 +73,18 @@
       "version": "1.0.0",
       "asset": "SNKReverbDelay-VST3-win64.zip",
       "image": "snk-reverb-delay.png",
-      "bundle": "SNK Reverb Delay.vst3"
+      "bundle": "SNK Reverb Delay.vst3",
+      "use": [
+        "Mettilo su un canale di mandata (Send) oppure direttamente sulla voce.",
+        "Scegli un preset: SLAP, TRAP, MELODICA o AMBIENT.",
+        "Con SYNC BPM il delay va a tempo col progetto; PING-PONG lo fa rimbalzare destra/sinistra.",
+        "Alza DUCKING: gli effetti si abbassano mentre canti e tornano nelle pause."
+      ],
+      "setup": [
+        "MIX DELAY e MIX REVERB decidono quanto si sentono gli effetti.",
+        "DURATA lunga = riverbero grande; PRE-DELAY lo stacca dalla voce.",
+        "LOW CUT e HIGH CUT tolgono bassi e acuti dagli effetti per tenere la voce pulita."
+      ]
     },
     {
       "id": "snk-master",
@@ -66,7 +100,18 @@
       "version": "1.0.0",
       "asset": "SNKMaster-VST3-win64.zip",
       "image": "snk-master.png",
-      "bundle": "SNK Master.vst3"
+      "bundle": "SNK Master.vst3",
+      "use": [
+        "Mettilo per ultimo sul canale MASTER.",
+        "Scegli il preset: STREAMING, YOUTUBE, CLUB o LOUD.",
+        "Fai suonare la parte più forte del brano: LOUDNESS AUTO regola il volume da solo.",
+        "Controlla il valore LUFS mostrato: deve avvicinarsi al TARGET."
+      ],
+      "setup": [
+        "TETTO è il limite massimo: lascialo a -1 dB per lo streaming.",
+        "BASSI MONO tiene i bassi al centro, utile per club e casse.",
+        "GLUE incolla il mix, LARGHEZZA apre lo stereo: non esagerare."
+      ]
     },
     {
       "id": "snk-vocal-fx",
@@ -82,7 +127,18 @@
       "version": "1.0.0",
       "asset": "SNKVocalFx-VST3-win64.zip",
       "image": "snk-vocal-fx.png",
-      "bundle": "SNK Vocal Fx.vst3"
+      "bundle": "SNK Vocal Fx.vst3",
+      "use": [
+        "Mettilo sulla traccia della voce, in un canale a parte per le sezioni speciali.",
+        "Scegli l'effetto: telefono, radio, megafono o walkie-talkie.",
+        "Accendi CHOP per il tremolo a tempo oppure TAPE STOP per la frenata a nastro.",
+        "Automatizza i pulsanti nel DAW per usarli solo in intro e cambi di sezione."
+      ],
+      "setup": [
+        "QUANTITA' decide quanto è forte l'effetto, MIX quanto resta della voce pulita.",
+        "Il chop segue il BPM del progetto: controlla che FL sia in play.",
+        "Per una frenata a nastro più completa usa SNK Tape Stop."
+      ]
     },
     {
       "id": "snk-clipper",
@@ -98,7 +154,19 @@
       "version": "1.0.0",
       "asset": "SNKClipper-VST3-win64.zip",
       "image": "snk-clipper.png",
-      "bundle": "SNK Clipper.vst3"
+      "bundle": "SNK Clipper.vst3",
+      "use": [
+        "Mettilo sul canale dell'808, della batteria o del master.",
+        "Scegli un preset: 808, DRUMS, MASTER o DURO.",
+        "Alza SPINTA finché il suono diventa più forte e pieno.",
+        "Guarda la forma d'onda: la parte bianca è quella tagliata dal clipper."
+      ],
+      "setup": [
+        "TETTO è il volume massimo in uscita, tienilo a -0.3 dB.",
+        "MORBIDEZZA alta = clip dolce; a zero è netto e duro.",
+        "Oversampling 2x è il compromesso migliore; 4x per il master finale.",
+        "COMPENSA VOLUME ti fa sentire solo il carattere, non il volume in più."
+      ]
     },
     {
       "id": "snk-pitch",
@@ -114,7 +182,18 @@
       "version": "1.0.0",
       "asset": "SNKPitch-VST3-win64.zip",
       "image": "snk-pitch.png",
-      "bundle": "SNK Pitch.vst3"
+      "bundle": "SNK Pitch.vst3",
+      "use": [
+        "Mettilo sulla traccia che vuoi cambiare di altezza.",
+        "Scegli un preset (ottava giù, demone, chipmunk, hyperpop...) oppure muovi SEMITONI.",
+        "Muovi FORMANTI per cambiare il carattere della voce senza cambiarne la nota.",
+        "Usa FINE per piccoli aggiustamenti di intonazione."
+      ],
+      "setup": [
+        "SEMITONI da -12 a +12: 12 = un'ottava.",
+        "Formanti basse = voce grossa, alte = voce piccola.",
+        "MIX al 50% crea un'armonia insieme alla voce originale."
+      ]
     },
     {
       "id": "snk-gate-clean",
@@ -130,7 +209,18 @@
       "version": "1.0.0",
       "asset": "SNKGateClean-VST3-win64.zip",
       "image": "snk-gate-clean.png",
-      "bundle": "SNK Gate Clean.vst3"
+      "bundle": "SNK Gate Clean.vst3",
+      "use": [
+        "Mettilo per primo sulla traccia voce.",
+        "Premi IMPARA RUMORE e resta in silenzio un attimo: trova la soglia da solo.",
+        "Fai partire la voce: tra le frasi il rumore sparisce.",
+        "Alza TOGLI RIMBOMBO se la stanza si sente."
+      ],
+      "setup": [
+        "SOGLIA: sotto questo livello il gate si chiude.",
+        "RESPIRI abbassa i respiri senza tagliarli del tutto.",
+        "APERTURA, TENUTA e CHIUSURA regolano quanto in fretta apre e chiude."
+      ]
     },
     {
       "id": "snk-vocal-suite",
@@ -146,7 +236,18 @@
       "version": "1.0.0",
       "asset": "SNKVocalSuite-VST3-win64.zip",
       "image": "snk-vocal-suite.png",
-      "bundle": "SNK Vocal Suite.vst3"
+      "bundle": "SNK Vocal Suite.vst3",
+      "use": [
+        "Mettilo da solo sulla traccia voce: dentro c'è già tutta la catena.",
+        "Premi ANALIZZA VOCE e canta o fai partire la voce per qualche secondo.",
+        "Scegli uno dei 40 preset: Trap, Rap, Drill, Melodica, Pop, R&B, Lo-Fi, Rock, FX.",
+        "Ritocca solo i blocchi che vuoi (tune, pulizia, EQ, riverbero, clipper...)."
+      ],
+      "setup": [
+        "Ogni blocco ha il suo pulsante ON per accenderlo o spegnerlo.",
+        "MIX regola quanto resta della voce originale.",
+        "Se usi la Suite non serve SNK Tune, Vocal Chain o Reverb & Delay."
+      ]
     },
     {
       "id": "snk-flow",
@@ -162,7 +263,18 @@
       "version": "1.0.0",
       "asset": "SNKFlow-VST3-win64.zip",
       "image": "snk-flow.png",
-      "bundle": "SNK Flow.vst3"
+      "bundle": "SNK Flow.vst3",
+      "use": [
+        "Mettilo su una traccia vuota e trascina dentro una voce già registrata (o registrala da FL).",
+        "Scegli da che battuta INIZIA A e quanto ENERGIA e CAOS.",
+        "Premi GENERA: crea un flow nuovo ogni volta, a tempo col progetto.",
+        "Clicca battute o sedicesimi sulla linea del tempo per cambiarli o bloccarli."
+      ],
+      "setup": [
+        "Premi GENERA più volte finché senti l'idea giusta.",
+        "PITCH e STACCHI decidono quanti cambi di altezza e pause ci sono.",
+        "FL deve essere in play per sentire il risultato a tempo."
+      ]
     },
     {
       "id": "snk-melody",
@@ -178,7 +290,79 @@
       "version": "1.0.0",
       "asset": "SNKMelody-VST3-win64.zip",
       "image": "snk-melody.png",
-      "bundle": "SNK Melody.vst3"
+      "bundle": "SNK Melody.vst3",
+      "use": [
+        "Scegli GENERE, TONALITA' e SCALA in alto.",
+        "Premi GENERA: ottieni una melodia con gli accordi.",
+        "Premi VARIA per cambiarla un po', avanti e indietro tra le idee.",
+        "Trascina MELODIA, ACCORDI o TUTTO dentro il piano roll di SNK Melody in FL (non nella playlist)."
+      ],
+      "setup": [
+        "SUONO MELODIA e SUONO ACCORDI: scegli tra 20 suoni (piano, archi, chitarra, 808, supersaw...).",
+        "POCHE / NORMALI / TANTE decide quante note ci sono; ALTEZZA e LUNGHEZZA le spostano e le allungano.",
+        "SEGUI FL fa suonare il plugin insieme al brano mentre FL è in play.",
+        "REVERB, DELAY e VOLUME regolano spazio e livello."
+      ],
+      "open": [
+        "Premi + sopra al Channel rack, scegli SNK Melody (SNK Projects) tra gli strumenti.",
+        "Si apre la finestra del plugin: lì dentro scegli genere e premi GENERA."
+      ]
+    },
+    {
+      "id": "snk-tape-stop",
+      "name": "SNK Tape Stop",
+      "tagline": "Effetto  ·  Frenata a nastro",
+      "description": "Il classico effetto del nastro che si ferma, per voce e tracce: l'altezza scende e il suono si spegne. A mano con un pulsante oppure automatico a fine battuta, a tempo col brano. Stile nastro, vinile o turbo, ripartenza graduale e tono regolabile.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKTapeStop-VST3-win64.zip",
+      "image": "snk-tape-stop.png",
+      "bundle": "SNK Tape Stop.vst3",
+      "use": [
+        "Mettilo sulla traccia della voce o su un gruppo di tracce.",
+        "In modo MANUALE premi FRENA: il nastro rallenta fino a fermarsi. Rilascia: riparte.",
+        "Oppure scegli MODO AUTOMATICO (Ogni 2, 4 o 8 battute): frena da solo a fine frase a tempo col brano.",
+        "Scegli lo stile: NASTRO (motore che si spegne), VINILE (frenata costante) o TURBO (cade subito)."
+      ],
+      "setup": [
+        "DURATA è quanto ci mette a fermarsi; con RIPARTENZA GRADUALE riparte lentamente invece di scattare.",
+        "ACUTI chiude i suoni brillanti mentre rallenta, INSTABILITA' aggiunge il tremolio del nastro vero.",
+        "Il pulsante FRENA si può automatizzare nel DAW: click destro > Crea clip di automazione.",
+        "In modo automatico FL deve essere in play, e DOVE FRENA decide la lunghezza della finestra."
+      ]
+    },
+    {
+      "id": "snk-air",
+      "name": "SNK Air",
+      "tagline": "Effetto  ·  Aria e brillantezza",
+      "description": "Rende la voce aperta, luminosa e vicina: aggiunge aria sugli acuti con uno shelf morbido, presenza sulle medie e un eccitatore armonico. La protezione anti-sibilanti abbassa l'effetto quando senti le S. Preset Voce, Rap, Scura e Delicata.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Stereo / Mono"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKAir-VST3-win64.zip",
+      "image": "snk-air.png",
+      "bundle": "SNK Air.vst3",
+      "use": [
+        "Mettilo sulla voce (o sul master) dopo gli altri effetti, quasi alla fine.",
+        "Scegli un preset: VOCE, RAP, SCURA o DELICATA.",
+        "Alza ARIA finché la voce diventa più aperta e luminosa.",
+        "Con PRESENZA e BRILLANTEZZA la voce si sente più davanti nel beat."
+      ],
+      "setup": [
+        "COLORE DELL'ARIA: Morbida parte da 6 kHz, Media da 10 kHz, Altissima da 15 kHz.",
+        "ANTI-SIBILANTI abbassa quello che aggiunge quando la voce fa le S: alzalo se è tagliente.",
+        "Il grafico mostra cosa aggiunge al suono; MIX lo dosa.",
+        "Se ottieni troppo fruscio abbassa ARIA e BRILLANTEZZA."
+      ]
     }
   ]
 }

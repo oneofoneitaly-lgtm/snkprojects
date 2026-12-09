@@ -34,6 +34,9 @@ public class CatalogEntry
     [JsonPropertyName("asset")] public string Asset { get; set; } = "";
     [JsonPropertyName("image")] public string Image { get; set; } = "";
     [JsonPropertyName("bundle")] public string Bundle { get; set; } = "";
+    [JsonPropertyName("open")] public List<string> Open { get; set; } = new();
+    [JsonPropertyName("use")] public List<string> Use { get; set; } = new();
+    [JsonPropertyName("setup")] public List<string> Setup { get; set; } = new();
 }
 
 public class LauncherInfo
@@ -56,6 +59,30 @@ public class PluginItem : Observable
     public string Tagline => Entry.Tagline.ToUpperInvariant();
     public string Description => Entry.Description;
     public List<string> Tags => Entry.Tags;
+
+    /** guida: come si installa / si apre / si usa / si imposta */
+    public string InstallGuide =>
+        $"1.  Premi il pulsante Installa qui sopra: {Entry.Name} viene copiato da solo nella cartella dei plugin di FL Studio.\n" +
+        "2.  Se FL Studio era aperto, chiudilo e riaprilo.\n" +
+        "3.  Solo la prima volta: in FL Studio vai su Opzioni > Gestisci plugin > Trova plugin.";
+    public string OpenGuide => Entry.Open.Count > 0 ? Numbered(Entry.Open) : Numbered(new[] {
+        "Nel Mixer clicca su una traccia, poi su uno slot vuoto degli effetti (a destra).",
+        $"Scegli {Entry.Name} dalla lista (cartella SNK Projects): si apre la finestra del plugin.",
+        "Puoi ingrandire o rimpicciolire la finestra trascinando l'angolo in basso a destra." });
+    public string UseGuide => Numbered(Entry.Use);
+    public string SetupGuide => Numbered(Entry.Setup);
+    public bool HasGuide => Entry.Use.Count > 0 || Entry.Setup.Count > 0;
+    static string Numbered(IEnumerable<string> lines)
+    {
+        var sb = new System.Text.StringBuilder(); int i = 1;
+        foreach (var l in lines) { if (i > 1) sb.Append('\n'); sb.Append(i++).Append(".  ").Append(l); }
+        return sb.ToString();
+    }
+
+    bool guideOpen;
+    public bool GuideOpen { get => guideOpen; set { Set(ref guideOpen, value); Raise(nameof(GuideButtonText)); } }
+    public string GuideButtonText => GuideOpen ? "Chiudi guida" : "Guida e anteprima";
+    Bitmap? preview; public Bitmap? Preview { get => preview; set => Set(ref preview, value); }
 
     Bitmap? thumb; public Bitmap? Thumb { get => thumb; set => Set(ref thumb, value); }
 

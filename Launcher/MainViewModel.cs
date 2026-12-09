@@ -149,6 +149,14 @@ public class MainViewModel : Observable
         try { p.Thumb = new Bitmap(new MemoryStream(bytes)); } catch { }
     }
 
+    public static async Task LoadPreviewAsync(PluginItem p)
+    {
+        if (p.Preview != null) return;
+        var bytes = await Launcher.LoadPreviewAsync(p.Entry);
+        if (bytes == null) return;
+        try { p.Preview = new Bitmap(new MemoryStream(bytes)); } catch { }
+    }
+
     /** 1) aggiorna il launcher  2) aggiorna i plugin gia' installati */
     public async Task AutoUpdateAsync()
     {
