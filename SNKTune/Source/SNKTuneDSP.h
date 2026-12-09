@@ -549,7 +549,11 @@ public:
         for (int i = 0; i < numSamples; ++i)
         {
             float mono = 0;
-            for (int c = 0; c < numCh; ++c) mono += ch[c][i];
+            for (int c = 0; c < numCh; ++c)
+            {
+                if (! std::isfinite (ch[c][i])) ch[c][i] = 0.0f;       // ingresso non valido: silenzio
+                mono += ch[c][i];
+            }
             mono /= (float) numCh;
 
             if (detector.push (mono)) onAnalysis();
@@ -561,6 +565,16 @@ public:
 
             for (int c = 0; c < numCh; ++c) frame[c] = ch[c][i];
             shifter.process (frame, ratio);
+            {   // rete di sicurezza: se qualcosa diventa non valido, riparte pulito senza far sentire nulla
+                bool ok = std::isfinite (ratio);
+                for (int c = 0; c < numCh; ++c) ok = ok && std::isfinite (frame[c]) && std::fabs (frame[c]) < 32.0f;
+                if (! ok)
+                {
+                    detector.prepare (sr); shifter.prepare (sr, nch);
+                    curSemis = 0; targetSemis = 0; haveNote = false; voiced = false;
+                    for (int c = 0; c < numCh; ++c) frame[c] = 0.0f;
+                }
+            }
 
             for (int c = 0; c < numCh; ++c)
             {

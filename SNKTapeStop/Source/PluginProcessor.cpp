@@ -76,6 +76,7 @@ void TapeStopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
         float io[2] = { d0[i], d1 ? d1[i] : d0[i] };
         ts.process (io);
+        if (! std::isfinite (io[0]) || ! std::isfinite (io[1])) { io[0] = io[1] = 0.0f; }
         d0[i] = io[0] * outG; if (d1) d1[i] = io[1] * outG;
         lvl = juce::jmax (lvl, std::abs (d0[i]));
         angle += 0.28f * ts.getSpeed(); if (angle > 6.2831853f) angle -= 6.2831853f;

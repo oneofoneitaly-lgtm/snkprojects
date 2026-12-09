@@ -52,6 +52,7 @@ void AirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
         pin = juce::jmax (pin, std::abs (d0[i]));
         float io[2] = { d0[i], d1 ? d1[i] : d0[i] };
         air.process (io);
+        if (! std::isfinite (io[0]) || ! std::isfinite (io[1])) { io[0] = io[1] = 0.0f; }
         d0[i] = io[0] * outG; if (d1) d1[i] = io[1] * outG;
         pout = juce::jmax (pout, std::abs (d0[i]));
     }
