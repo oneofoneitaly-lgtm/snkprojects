@@ -33,6 +33,8 @@ public static class Auth
         [JsonPropertyName("refreshToken")] public string? RefreshToken { get; set; }
         [JsonPropertyName("refresh_token")] public string? RefreshToken2 { get; set; }
         [JsonPropertyName("user_id")] public string? UserId { get; set; }
+        [JsonPropertyName("idToken")] public string? IdToken { get; set; }
+        [JsonPropertyName("id_token")] public string? IdToken2 { get; set; }
     }
 
     // ------------------------------------------------------------------ accesso / registrazione
@@ -90,6 +92,66 @@ public static class Auth
         }
         catch (HttpRequestException) { return s; }        // offline
         catch (TaskCanceledException) { return s; }
+    }
+
+    // ------------------------------------------------------------------ pagina account
+    public record AccountInfo(string Email, bool EmailVerified, DateTime? Created, DateTime? LastLogin, string Id);
+
+    static async Task<string> FreshIdTokenAsync()
+    {
+        EnsureConfigured();
+        var s = Load() ?? throw new AuthException("Sessione scaduta: esci e accedi di nuovo.");
+        var resp = await http.PostAsync($"https://securetoken.googleapis.com/v1/token?key={ApiKey}",
+            new FormUrlEncodedContent(new[]
+            {
+                new System.Collections.Generic.KeyValuePair<string, string>("grant_type", "refresh_token"),
+                new System.Collections.Generic.KeyValuePair<string, string>("refresh_token", s.RefreshToken)
+            }));
+        var body = await resp.Content.ReadAsStringAsync();
+        if (!resp.IsSuccessStatusCode) throw new AuthException("Sessione scaduta: esci e accedi di nuovo.");
+        var r = JsonSerializer.Deserialize<FirebaseReply>(body)!;
+        if (!string.IsNullOrEmpty(r.RefreshToken2)) Save(s with { RefreshToken = r.RefreshToken2! });
+        return r.IdToken2 ?? r.IdToken ?? throw new AuthException("Sessione scaduta: esci e accedi di nuovo.");
+    }
+
+    static DateTime? FromMillis(string? ms) =>
+        long.TryParse(ms, out var v) && v > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(v).LocalDateTime : null;
+
+    public static async Task<AccountInfo> LookupAsync()
+    {
+        var token = await FreshIdTokenAsync();
+        var resp = await http.PostAsJsonAsync($"https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={ApiKey}", new { idToken = token });
+        var body = await resp.Content.ReadAsStringAsync();
+        if (!resp.IsSuccessStatusCode) throw new AuthException(Translate(body));
+        var u = JsonDocument.Parse(body).RootElement.GetProperty("users")[0];
+        string Str(string n) => u.TryGetProperty(n, out var v) ? v.GetString() ?? "" : "";
+        return new AccountInfo(Str("email"), u.TryGetProperty("emailVerified", out var ev) && ev.GetBoolean(),
+                               FromMillis(Str("createdAt")), FromMillis(Str("lastLoginAt")), Str("localId"));
+    }
+
+    public static async Task SendVerificationAsync()
+    {
+        var token = await FreshIdTokenAsync();
+        var resp = await http.PostAsJsonAsync($"https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={ApiKey}",
+            new { requestType = "VERIFY_EMAIL", idToken = token });
+        if (!resp.IsSuccessStatusCode) throw new AuthException(Translate(await resp.Content.ReadAsStringAsync()));
+    }
+
+    /** cambia la password: richiede quella attuale (si rifa' l'accesso) */
+    public static async Task ChangePasswordAsync(string email, string currentPassword, string newPassword)
+    {
+        EnsureConfigured();
+        var r1 = await http.PostAsJsonAsync($"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={ApiKey}",
+            new { email = email.Trim(), password = currentPassword, returnSecureToken = true });
+        var b1 = await r1.Content.ReadAsStringAsync();
+        if (!r1.IsSuccessStatusCode) throw new AuthException(Translate(b1));
+        var token = JsonSerializer.Deserialize<FirebaseReply>(b1)!.IdToken ?? "";
+        var r2 = await http.PostAsJsonAsync($"https://identitytoolkit.googleapis.com/v1/accounts:update?key={ApiKey}",
+            new { idToken = token, password = newPassword, returnSecureToken = true });
+        var b2 = await r2.Content.ReadAsStringAsync();
+        if (!r2.IsSuccessStatusCode) throw new AuthException(Translate(b2));
+        var r = JsonSerializer.Deserialize<FirebaseReply>(b2)!;
+        Save(new Session(email.Trim(), r.RefreshToken ?? ""));
     }
 
     public static void SignOut()

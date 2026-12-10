@@ -25,7 +25,104 @@ public class MainViewModel : Observable
 
     // ---------------- pagina
     bool onlyInstalled;
-    public bool OnlyInstalled { get => onlyInstalled; set { Set(ref onlyInstalled, value); ApplyFilter(); } }
+    public bool OnlyInstalled { get => onlyInstalled; set { Set(ref onlyInstalled, value); ApplyFilter(); RaiseTabs(); } }
+
+    // sezioni: plugins (catalogo/installati), news, site, account
+    string section = "plugins";
+    public string Section { get => section; set { Set(ref section, value); RaiseTabs(); if (value == "account") _ = LoadAccountAsync(); } }
+    public bool ShowPlugins => Section == "plugins";
+    public bool ShowNews => Section == "news";
+    public bool ShowSite => Section == "site";
+    public bool ShowAccount => Section == "account";
+    public bool TabCatalog => ShowPlugins && !OnlyInstalled;
+    public bool TabInstalled => ShowPlugins && OnlyInstalled;
+    void RaiseTabs() => Raise(nameof(ShowPlugins), nameof(ShowNews), nameof(ShowSite), nameof(ShowAccount),
+                              nameof(TabCatalog), nameof(TabInstalled));
+
+    // ---------------- novita'
+    public ObservableCollection<PluginItem> NewPlugins { get; } = new();
+    public ObservableCollection<NewsEntry> NewsList { get; } = new();
+    public ObservableCollection<PluginItem> Latest { get; } = new();
+    public bool HasNews => NewsList.Count > 0;
+
+    // ---------------- sito web
+    public string SiteUrl => "https://snkstudio.it";
+
+    // ---------------- account
+    string accCreated = "—", accLast = "—", accVerified = "—", accId = "—";
+    public string AccCreated { get => accCreated; set => Set(ref accCreated, value); }
+    public string AccLast { get => accLast; set => Set(ref accLast, value); }
+    public string AccVerified { get => accVerified; set { Set(ref accVerified, value); Raise(nameof(CanVerify)); } }
+    public string AccId { get => accId; set => Set(ref accId, value); }
+    public bool CanVerify => AccVerified == "Non verificata";
+    public string AccInstalledText => $"{all.Count(p => p.IsInstalled)} di {all.Count}";
+    public string AccPluginDir => Launcher.InstallDir;
+    public string AccFl => FlStatus;
+    string curPw = "", newPw = "", newPw2 = "";
+    public string CurPw { get => curPw; set => Set(ref curPw, value); }
+    public string NewPw { get => newPw; set => Set(ref newPw, value); }
+    public string NewPw2 { get => newPw2; set => Set(ref newPw2, value); }
+    string accError = "", accInfo = "";
+    public string AccError { get => accError; set { Set(ref accError, value); Raise(nameof(HasAccError)); } }
+    public string AccInfo { get => accInfo; set { Set(ref accInfo, value); Raise(nameof(HasAccInfo)); } }
+    public bool HasAccError => AccError.Length > 0;
+    public bool HasAccInfo => AccInfo.Length > 0;
+    bool accBusy; public bool AccBusy { get => accBusy; set { Set(ref accBusy, value); Raise(nameof(AccIdle)); } }
+    public bool AccIdle => !AccBusy;
+
+    static string Fmt(DateTime? d) => d == null ? "—" : d.Value.ToString("d MMMM yyyy, HH:mm", new System.Globalization.CultureInfo("it-IT"));
+
+    public async Task LoadAccountAsync()
+    {
+        Raise(nameof(AccInstalledText), nameof(AccPluginDir), nameof(AccFl));
+        if (!Auth.Configured) return;
+        try
+        {
+            var a = await Auth.LookupAsync();
+            AccCreated = Fmt(a.Created); AccLast = Fmt(a.LastLogin);
+            AccVerified = a.EmailVerified ? "Verificata" : "Non verificata";
+            AccId = a.Id;
+        }
+        catch (Exception) { /* offline: restano i trattini */ }
+    }
+
+    public async Task ChangePasswordAsync()
+    {
+        AccError = ""; AccInfo = "";
+        if (CurPw.Length == 0) { AccError = "Inserisci la password attuale."; return; }
+        if (NewPw.Length < 6) { AccError = "La nuova password deve avere almeno 6 caratteri."; return; }
+        if (NewPw != NewPw2) { AccError = "Le due nuove password non coincidono."; return; }
+        AccBusy = true;
+        try
+        {
+            await Auth.ChangePasswordAsync(UserEmail, CurPw, NewPw);
+            CurPw = NewPw = NewPw2 = "";
+            AccInfo = "Password cambiata.";
+        }
+        catch (AuthException ex) { AccError = ex.Message.Contains("errat") ? "La password attuale non è corretta." : ex.Message; }
+        catch (Exception) { AccError = "Nessuna connessione. Controlla internet e riprova."; }
+        finally { AccBusy = false; }
+    }
+
+    public async Task SendVerificationAsync()
+    {
+        AccError = ""; AccInfo = "";
+        AccBusy = true;
+        try { await Auth.SendVerificationAsync(); AccInfo = "Ti abbiamo mandato un'email di verifica."; }
+        catch (AuthException ex) { AccError = ex.Message; }
+        catch (Exception) { AccError = "Nessuna connessione. Controlla internet e riprova."; }
+        finally { AccBusy = false; }
+    }
+
+    public async Task SendResetAsync()
+    {
+        AccError = ""; AccInfo = "";
+        AccBusy = true;
+        try { await Auth.SendPasswordResetAsync(UserEmail); AccInfo = "Ti abbiamo mandato un'email per reimpostare la password."; }
+        catch (AuthException ex) { AccError = ex.Message; }
+        catch (Exception) { AccError = "Nessuna connessione. Controlla internet e riprova."; }
+        finally { AccBusy = false; }
+    }
     string search = "";
     public string Search { get => search; set { Set(ref search, value); ApplyFilter(); } }
     string category = "all";
@@ -144,6 +241,7 @@ public class MainViewModel : Observable
     {
         Auth.SignOut();
         UserEmail = "";
+        Section = "plugins";
         Stage = "choice";
         IsLocked = true;
     }
@@ -162,9 +260,19 @@ public class MainViewModel : Observable
         var inst = Launcher.LoadInstalled();
         all = catalog.Plugins.Select(e => new PluginItem(e) { InstalledVersion = Launcher.InstalledVersionOf(e, inst) }).ToList();
         ApplyFilter();
+        FillNews();
         foreach (var p in all) _ = LoadThumbAsync(p);
 
         if (autoUpdate) await AutoUpdateAsync();
+    }
+
+    void FillNews()
+    {
+        NewPlugins.Clear(); Latest.Clear(); NewsList.Clear();
+        foreach (var p in all.Where(p => p.IsNew)) NewPlugins.Add(p);
+        foreach (var p in Enumerable.Reverse(all).Take(6)) Latest.Add(p);
+        if (catalog != null) foreach (var n in catalog.News) NewsList.Add(n);
+        Raise(nameof(HasNews), nameof(AccInstalledText));
     }
 
     static async Task LoadThumbAsync(PluginItem p)
@@ -260,6 +368,7 @@ public class MainViewModel : Observable
         vm.catalog = Launcher.EmbeddedCatalog();
         vm.all = vm.catalog.Plugins.Select(e => new PluginItem(e)).ToList();
         vm.ApplyFilter();
+        vm.FillNews();
         return vm;
     }
 }

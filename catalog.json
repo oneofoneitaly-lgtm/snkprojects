@@ -390,5 +390,27 @@
       "category": "voce",
       "new": true
     }
+  ],
+  "news": [
+    {
+      "date": "10 dicembre 2026",
+      "title": "SNK Tape Stop: scegli tu dove frena",
+      "text": "Nel plugin c'è ora una linea del tempo: trascini sulle battute dove vuoi il tape stop e il nastro frena e riparte solo lì, a tempo col brano."
+    },
+    {
+      "date": "10 dicembre 2026",
+      "title": "Finestre ridimensionabili su tutti i plugin",
+      "text": "Trascinando l'angolo in basso a destra puoi rimpicciolire o ingrandire ogni plugin. La misura viene ricordata nel progetto."
+    },
+    {
+      "date": "9 dicembre 2026",
+      "title": "Nuovo plugin: SNK Air",
+      "text": "Aria, presenza e brillantezza per la voce, con protezione anti-sibilanti e quattro preset pronti."
+    },
+    {
+      "date": "9 dicembre 2026",
+      "title": "SNK Tune più leggero",
+      "text": "Il motore di correzione è stato riscritto: riconosce meglio le note, suona più naturale e usa molta meno CPU."
+    }
   ]
 }

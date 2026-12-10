@@ -51,6 +51,14 @@ public class Catalog
 {
     [JsonPropertyName("launcher")] public LauncherInfo? Launcher { get; set; }
     [JsonPropertyName("plugins")] public List<CatalogEntry> Plugins { get; set; } = new();
+    [JsonPropertyName("news")] public List<NewsEntry> News { get; set; } = new();
+}
+
+public class NewsEntry
+{
+    [JsonPropertyName("date")] public string Date { get; set; } = "";
+    [JsonPropertyName("title")] public string Title { get; set; } = "";
+    [JsonPropertyName("text")] public string Text { get; set; } = "";
 }
 
 public class PluginItem : Observable

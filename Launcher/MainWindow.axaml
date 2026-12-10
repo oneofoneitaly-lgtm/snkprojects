@@ -28,13 +28,15 @@
           </TextBlock>
         </StackPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <TextBlock Text="{Binding UserEmail}" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
-          <Button Classes="outline" Padding="10,5" FontSize="12" Content="Esci" Click="SignOut_Click" IsVisible="{Binding IsUnlocked}"/>
+          <Button Classes="outline" Classes.active="{Binding ShowAccount}" Padding="12,5" FontSize="12" Click="TabAccount_Click"
+                  IsVisible="{Binding IsUnlocked}" Content="{Binding UserEmail}"/>
           <Button Classes="outline" Padding="12,5" FontSize="12" Content="Controlla aggiornamenti" Click="CheckUpdates_Click"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal">
-          <Button Classes="tab" Classes.active="{Binding !OnlyInstalled}" Content="Catalogo" Click="TabAll_Click"/>
-          <Button Classes="tab" Classes.active="{Binding OnlyInstalled}" Content="Installati" Click="TabInstalled_Click"/>
+          <Button Classes="tab" Classes.active="{Binding TabCatalog}" Content="Catalogo" Click="TabAll_Click"/>
+          <Button Classes="tab" Classes.active="{Binding TabInstalled}" Content="Installati" Click="TabInstalled_Click"/>
+          <Button Classes="tab" Classes.active="{Binding ShowNews}" Content="Novità" Click="TabNews_Click"/>
+          <Button Classes="tab" Classes.active="{Binding ShowSite}" Content="Sito web" Click="TabSite_Click"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -49,7 +51,7 @@
     </Border>
 
     <!-- ===================== contenuto -->
-    <ScrollViewer Grid.Row="2">
+    <ScrollViewer Grid.Row="2" IsVisible="{Binding ShowPlugins}">
       <StackPanel Margin="40,34,40,30" Spacing="26">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="6">
@@ -186,6 +188,174 @@
         </Border>
 
         <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="13" Foreground="{StaticResource Dim}"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ===================== novita' -->
+    <ScrollViewer Grid.Row="2" IsVisible="{Binding ShowNews}">
+      <StackPanel Margin="40,34,40,30" Spacing="26">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Novità" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Text="Gli ultimi plugin e aggiornamenti di SNK Projects." FontSize="13" Foreground="{StaticResource Dim}"/>
+        </StackPanel>
+        <Border Height="1" Background="{StaticResource Line}"/>
+
+        <TextBlock Text="PLUGIN NUOVI" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+        <ItemsControl ItemsSource="{Binding NewPlugins}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="16"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local:PluginItem">
+              <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" ClipToBounds="True">
+                <Grid ColumnDefinitions="360,*">
+                  <Border Background="#0A0A0A" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                    <Image Source="{Binding Thumb}" Stretch="Uniform" MinHeight="180" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="26,22,26,22" Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Text="{Binding Tagline}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}" VerticalAlignment="Center"/>
+                      <Border Background="#EDEDED" CornerRadius="3" Padding="6,1">
+                        <TextBlock Text="NUOVO" FontSize="9" FontWeight="Bold" LetterSpacing="1" Foreground="#0E0E0E"/>
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Description}" FontSize="13" LineHeight="20" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+                    <Button Classes="primary" Content="Apri nel catalogo" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Click="OpenInCatalog_Click" Tag="{Binding}"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Text="AGGIORNAMENTI" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}" IsVisible="{Binding HasNews}"/>
+        <ItemsControl ItemsSource="{Binding NewsList}" IsVisible="{Binding HasNews}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local:NewsEntry">
+              <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="22,16">
+                <Grid ColumnDefinitions="150,*">
+                  <TextBlock Text="{Binding Date}" FontSize="12" Foreground="{StaticResource Dim2}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Text}" FontSize="13" LineHeight="20" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ===================== sito web -->
+    <ScrollViewer Grid.Row="2" IsVisible="{Binding ShowSite}">
+      <StackPanel Margin="40,34,40,30" Spacing="26" MaxWidth="900" HorizontalAlignment="Left">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Sito web" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Text="Chi siamo e dove trovarci." FontSize="13" Foreground="{StaticResource Dim}"/>
+        </StackPanel>
+        <Border Height="1" Background="{StaticResource Line}"/>
+
+        <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="30,28">
+          <StackPanel Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Image Source="avares://SNKProjects/Assets/snk.png" Width="44" Height="44"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="SNK Studios" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="Studio musicale · Treviso" FontSize="12" Foreground="{StaticResource Dim}"/>
+              </StackPanel>
+            </StackPanel>
+            <TextBlock FontSize="14" LineHeight="23" Foreground="{StaticResource Dim}" TextWrapping="Wrap"
+                       Text="SNK Studios è uno studio musicale di Treviso. SNK Projects è la parte dello studio che costruisce strumenti per chi produce e canta: plugin per FL Studio pensati per essere veloci da usare e già pronti, senza dover impostare tutto da zero."/>
+            <TextBlock FontSize="14" LineHeight="23" Foreground="{StaticResource Dim}" TextWrapping="Wrap"
+                       Text="Ogni plugin si installa dal launcher con un clic e si aggiorna da solo. Sul sito trovi lo studio, i servizi e i contatti."/>
+            <Button Classes="primary" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OpenSite_Click" Content="Apri snkstudio.it"/>
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,16,*,16,*">
+          <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="22,18">
+            <StackPanel Spacing="4">
+              <TextBlock Text="PLUGIN" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+              <TextBlock Text="{Binding CountText}" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="per FL Studio" FontSize="12" Foreground="{StaticResource Dim}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="22,18">
+            <StackPanel Spacing="4">
+              <TextBlock Text="FORMATO" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+              <TextBlock Text="VST3 · 64-bit" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="FL Studio 12 - 2025" FontSize="12" Foreground="{StaticResource Dim}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="4" Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="22,18">
+            <StackPanel Spacing="4">
+              <TextBlock Text="AGGIORNAMENTI" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+              <TextBlock Text="Automatici" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="dal launcher" FontSize="12" Foreground="{StaticResource Dim}"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ===================== account -->
+    <ScrollViewer Grid.Row="2" IsVisible="{Binding ShowAccount}">
+      <StackPanel Margin="40,34,40,30" Spacing="22" MaxWidth="900" HorizontalAlignment="Left">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Il mio account" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Text="Le tue informazioni e la sicurezza dell'account." FontSize="13" Foreground="{StaticResource Dim}"/>
+        </StackPanel>
+        <Border Height="1" Background="{StaticResource Line}"/>
+
+        <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="26,22">
+          <StackPanel Spacing="16">
+            <TextBlock Text="INFORMAZIONI" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
+              <TextBlock Grid.Row="0" Text="Email" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding UserEmail}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="1" Text="Stato email" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="14" Margin="0,0,0,10">
+                <TextBlock Text="{Binding AccVerified}" FontSize="13" VerticalAlignment="Center"/>
+                <Button Classes="link" Content="Invia email di verifica" Click="Verify_Click" IsVisible="{Binding CanVerify}" IsEnabled="{Binding AccIdle}"/>
+              </StackPanel>
+              <TextBlock Grid.Row="2" Text="Registrato il" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding AccCreated}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="3" Text="Ultimo accesso" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AccLast}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="4" Text="Plugin installati" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding AccInstalledText}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="5" Text="FL Studio" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding AccFl}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="6" Text="Cartella plugin" Foreground="{StaticResource Dim}" FontSize="13" Margin="0,0,0,10"/>
+              <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding AccPluginDir}" FontSize="13" Margin="0,0,0,10" TextWrapping="Wrap"/>
+              <TextBlock Grid.Row="7" Text="Versione programma" Foreground="{StaticResource Dim}" FontSize="13"/>
+              <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding AppVersionText}" FontSize="13"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="26,22">
+          <StackPanel Spacing="10" MaxWidth="420" HorizontalAlignment="Left">
+            <TextBlock Text="CAMBIA PASSWORD" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+            <TextBox Classes="field" Text="{Binding CurPw}" PasswordChar="•" Watermark="Password attuale"/>
+            <TextBox Classes="field" Text="{Binding NewPw}" PasswordChar="•" Watermark="Nuova password (almeno 6 caratteri)"/>
+            <TextBox Classes="field" Text="{Binding NewPw2}" PasswordChar="•" Watermark="Ripeti la nuova password"/>
+            <TextBlock Text="{Binding AccError}" IsVisible="{Binding HasAccError}" FontSize="12" Foreground="#FFFFFF" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding AccInfo}" IsVisible="{Binding HasAccInfo}" FontSize="12" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,4,0,0">
+              <Button Classes="primary" Content="Salva nuova password" Click="ChangePw_Click" IsEnabled="{Binding AccIdle}"/>
+              <Button Classes="link" Content="Password dimenticata? Ricevi un'email" Click="ResetPw_Click" IsEnabled="{Binding AccIdle}"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Button Classes="outline" Content="Esci dall'account" HorizontalAlignment="Left" Click="SignOut_Click"/>
       </StackPanel>
     </ScrollViewer>
 

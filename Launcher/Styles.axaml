@@ -55,6 +55,11 @@
     <Setter Property="Foreground" Value="#FFFFFF"/>
   </Style>
 
+  <Style Selector="Button.outline.active /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="#EDEDED"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+  </Style>
+
   <!-- tab in alto -->
   <Style Selector="Button.tab">
     <Setter Property="Background" Value="Transparent"/>

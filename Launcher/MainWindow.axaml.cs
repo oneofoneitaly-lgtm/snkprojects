@@ -91,8 +91,27 @@ public partial class MainWindow : Window
     void SignOut_Click(object? s, RoutedEventArgs e) => Vm.SignOut();
 
     void OpenFl_Click(object? s, RoutedEventArgs e) { if (Vm.Fl != null) SNKProjects.Launcher.OpenFl(Vm.Fl); }
-    void TabAll_Click(object? s, RoutedEventArgs e) => Vm.OnlyInstalled = false;
-    void TabInstalled_Click(object? s, RoutedEventArgs e) => Vm.OnlyInstalled = true;
+    void TabAll_Click(object? s, RoutedEventArgs e) { Vm.Section = "plugins"; Vm.OnlyInstalled = false; }
+    void TabInstalled_Click(object? s, RoutedEventArgs e) { Vm.Section = "plugins"; Vm.OnlyInstalled = true; }
+    void TabNews_Click(object? s, RoutedEventArgs e) => Vm.Section = "news";
+    void TabSite_Click(object? s, RoutedEventArgs e) => Vm.Section = "site";
+    void TabAccount_Click(object? s, RoutedEventArgs e) => Vm.Section = "account";
+
+    void OpenSite_Click(object? s, RoutedEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Vm.SiteUrl) { UseShellExecute = true }); }
+        catch { }
+    }
+
+    void OpenInCatalog_Click(object? s, RoutedEventArgs e)
+    {
+        if ((s as Button)?.Tag is not PluginItem p) return;
+        Vm.Category = "all"; Vm.Search = p.Name; Vm.OnlyInstalled = false; Vm.Section = "plugins";
+    }
+
+    async void ChangePw_Click(object? s, RoutedEventArgs e) => await Vm.ChangePasswordAsync();
+    async void Verify_Click(object? s, RoutedEventArgs e) => await Vm.SendVerificationAsync();
+    async void ResetPw_Click(object? s, RoutedEventArgs e) => await Vm.SendResetAsync();
     async void CheckUpdates_Click(object? s, RoutedEventArgs e) => await Vm.LoadAsync();
 
     System.Threading.Tasks.Task ShowMessage(string title, string text)
