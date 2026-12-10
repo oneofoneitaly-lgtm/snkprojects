@@ -26,10 +26,35 @@ public class MainViewModel : Observable
     // ---------------- pagina
     bool onlyInstalled;
     public bool OnlyInstalled { get => onlyInstalled; set { Set(ref onlyInstalled, value); ApplyFilter(); } }
+    string search = "";
+    public string Search { get => search; set { Set(ref search, value); ApplyFilter(); } }
+    string category = "all";
+    public string Category
+    {
+        get => category;
+        set { Set(ref category, value); Raise(nameof(CatAll), nameof(CatVoice), nameof(CatMix), nameof(CatCreative)); ApplyFilter(); }
+    }
+    public bool CatAll => Category == "all";
+    public bool CatVoice => Category == "voce";
+    public bool CatMix => Category == "mix";
+    public bool CatCreative => Category == "creativo";
+    public string StatsText =>
+        $"{all.Count} plugin disponibili   ·   {all.Count(p => p.IsInstalled)} installati   ·   {all.Count(p => p.HasUpdate)} da aggiornare";
+    public bool CanInstallAll => all.Any(p => p.CanAct);
+    public string InstallAllText => all.Any(p => p.HasUpdate) && all.All(p => p.IsInstalled || p.IsBusy) ? "Aggiorna tutti" : "Installa tutti";
+
+    public async Task<int> InstallAllAsync()
+    {
+        int ok = 0;
+        foreach (var p in all.Where(p => p.CanAct).ToList())
+            if (await InstallAsync(p)) ok++;
+        return ok;
+    }
+
     public string PageTitle => OnlyInstalled ? "Installati" : "Catalogo";
     public string CountText => Plugins.Count == 1 ? "1 plugin" : $"{Plugins.Count} plugin";
     public bool IsEmpty => Plugins.Count == 0;
-    public string EmptyText => OnlyInstalled ? "Nessun plugin installato." : "Catalogo in caricamento...";
+    public string EmptyText => OnlyInstalled ? "Nessun plugin installato." : all.Count > 0 ? "Nessun plugin corrisponde alla ricerca." : "Catalogo in caricamento...";
 
     // ---------------- aggiornamento launcher
     bool updateVisible; public bool UpdateVisible { get => updateVisible; set => Set(ref updateVisible, value); }
@@ -204,7 +229,7 @@ public class MainViewModel : Observable
         finally
         {
             p.IsBusy = false;
-            Raise(nameof(CountText));
+            Raise(nameof(CountText), nameof(StatsText), nameof(CanInstallAll), nameof(InstallAllText));
         }
     }
 
@@ -218,8 +243,14 @@ public class MainViewModel : Observable
     void ApplyFilter()
     {
         Plugins.Clear();
-        foreach (var p in all.Where(p => !OnlyInstalled || p.IsInstalled)) Plugins.Add(p);
-        Raise(nameof(PageTitle), nameof(CountText), nameof(IsEmpty), nameof(EmptyText));
+        var q = Search.Trim();
+        foreach (var p in all.Where(p => (!OnlyInstalled || p.IsInstalled)
+                                      && (Category == "all" || p.Entry.Category == Category)
+                                      && (q.Length == 0 || p.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                          || p.Entry.Tagline.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                          || p.Description.Contains(q, StringComparison.OrdinalIgnoreCase))))
+            Plugins.Add(p);
+        Raise(nameof(PageTitle), nameof(CountText), nameof(IsEmpty), nameof(EmptyText), nameof(StatsText), nameof(CanInstallAll), nameof(InstallAllText));
     }
 
     /** dati di esempio usati solo per l'anteprima */

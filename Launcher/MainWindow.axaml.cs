@@ -37,6 +37,20 @@ public partial class MainWindow : Window
         }
     }
 
+    void Cat_Click(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is string c) Vm.Category = c;
+    }
+
+    async void InstallAll_Click(object? sender, RoutedEventArgs e)
+    {
+        var n = await Vm.InstallAllAsync();
+        if (n > 0)
+            await ShowMessage(n == 1 ? "1 plugin installato" : $"{n} plugin installati",
+                "Chiudi e riapri FL Studio, poi caricali dagli slot del Mixer (cartella SNK Projects).\n\n" +
+                "Se non compaiono, una sola volta: Opzioni > Gestisci plugin > Trova plugin.");
+    }
+
     async void Guide_Click(object? sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is not PluginItem p) return;

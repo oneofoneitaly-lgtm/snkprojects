@@ -4,8 +4,9 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
-class MasterEditor : public juce::AudioProcessorEditor, private juce::Timer
+class MasterEditor : public juce::Component, private juce::Timer
 {
 public:
     explicit MasterEditor (MasterProcessor&);

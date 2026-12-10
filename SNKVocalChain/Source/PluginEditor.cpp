@@ -88,7 +88,7 @@ static String fmtPct (double v) { return String (v, 0) + " %"; }
 static String fmtHz (double v)  { return String (v, 0) + " Hz"; }
 
 VocalChainEditor::VocalChainEditor (VocalChainProcessor& p)
-    : AudioProcessorEditor (p), proc (p), curve (p.apvts)
+    : proc (p), curve (p.apvts)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;

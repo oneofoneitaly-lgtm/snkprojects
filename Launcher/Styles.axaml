@@ -78,6 +78,28 @@
     <Setter Property="BorderBrush" Value="#EDEDED"/>
   </Style>
 
+  <!-- filtri a pillola -->
+  <Style Selector="Button.chip">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Line2}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="CornerRadius" Value="14"/>
+    <Setter Property="Padding" Value="14,6"/>
+    <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style Selector="Button.chip:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1F1F1F"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="BorderBrush" Value="#4A4A4A"/>
+  </Style>
+  <Style Selector="Button.chip.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="#EDEDED"/>
+    <Setter Property="Foreground" Value="#0E0E0E"/>
+    <Setter Property="BorderBrush" Value="#EDEDED"/>
+  </Style>
+
   <!-- campi di testo -->
   <Style Selector="TextBox.field">
     <Setter Property="Background" Value="#0E0E0E"/>

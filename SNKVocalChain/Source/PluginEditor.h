@@ -4,6 +4,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
 /** grafico della risposta dell'EQ (passa-alto + corpo + presenza + aria) */
 class EqCurve : public juce::Component
@@ -15,7 +16,7 @@ private:
     juce::AudioProcessorValueTreeState& st;
 };
 
-class VocalChainEditor : public juce::AudioProcessorEditor, private juce::Timer
+class VocalChainEditor : public juce::Component, private juce::Timer
 {
 public:
     explicit VocalChainEditor (VocalChainProcessor&);

@@ -130,5 +130,5 @@ void ClipperProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     }
 }
 
-juce::AudioProcessorEditor* ClipperProcessor::createEditor() { return new ClipperEditor (*this); }
+juce::AudioProcessorEditor* ClipperProcessor::createEditor() { return new snkui::ScaledEditor<ClipperEditor, ClipperProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ClipperProcessor(); }

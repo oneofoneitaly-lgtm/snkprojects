@@ -119,7 +119,7 @@ static String fmtHz (double v)  { return v >= 1000 ? String (v / 1000.0, 1) + " 
 static String fmtMs (double v)  { return String (v, 0) + " ms"; }
 
 SpaceEditor::SpaceEditor (SpaceProcessor& p)
-    : AudioProcessorEditor (p), proc (p), view (p)
+    : proc (p), view (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;

@@ -34,6 +34,8 @@ public class CatalogEntry
     [JsonPropertyName("asset")] public string Asset { get; set; } = "";
     [JsonPropertyName("image")] public string Image { get; set; } = "";
     [JsonPropertyName("bundle")] public string Bundle { get; set; } = "";
+    [JsonPropertyName("category")] public string Category { get; set; } = "";
+    [JsonPropertyName("new")] public bool IsNew { get; set; }
     [JsonPropertyName("open")] public List<string> Open { get; set; } = new();
     [JsonPropertyName("use")] public List<string> Use { get; set; } = new();
     [JsonPropertyName("setup")] public List<string> Setup { get; set; } = new();
@@ -59,6 +61,8 @@ public class PluginItem : Observable
     public string Tagline => Entry.Tagline.ToUpperInvariant();
     public string Description => Entry.Description;
     public List<string> Tags => Entry.Tags;
+    public bool IsNew => Entry.IsNew;
+    public string CategoryLabel => Entry.Category switch { "voce" => "VOCE", "mix" => "MIX E MASTER", "creativo" => "CREATIVI", _ => "" };
 
     /** guida: come si installa / si apre / si usa / si imposta */
     public string InstallGuide =>

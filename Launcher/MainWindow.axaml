@@ -60,7 +60,29 @@
           <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="12" Foreground="{StaticResource Dim2}" VerticalAlignment="Bottom"/>
         </Grid>
 
-        <Border Height="1" Background="{StaticResource Line}"/>
+        <!-- riepilogo, ricerca e filtri -->
+        <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="18,14">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding StatsText}" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" Classes="primary" Padding="16,7" FontSize="12" Content="{Binding InstallAllText}"
+                      IsEnabled="{Binding CanInstallAll}" Click="InstallAll_Click"/>
+            </Grid>
+            <Border Height="1" Background="{StaticResource Line}"/>
+            <Grid ColumnDefinitions="300,*">
+              <TextBox Classes="field" Text="{Binding Search}" Watermark="Cerca un plugin..." Padding="12,7"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Classes="chip" Classes.active="{Binding CatAll}" Content="Tutti" Tag="all" Click="Cat_Click"/>
+                <Button Classes="chip" Classes.active="{Binding CatVoice}" Content="Voce" Tag="voce" Click="Cat_Click"/>
+                <Button Classes="chip" Classes.active="{Binding CatMix}" Content="Mix e master" Tag="mix" Click="Cat_Click"/>
+                <Button Classes="chip" Classes.active="{Binding CatCreative}" Content="Creativi" Tag="creativo" Click="Cat_Click"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="13" Foreground="{StaticResource Dim2}"
+                   HorizontalAlignment="Center" Margin="0,30"/>
 
         <ItemsControl ItemsSource="{Binding Plugins}">
           <ItemsControl.ItemsPanel>
@@ -71,7 +93,7 @@
               <Border Background="{StaticResource Card}" CornerRadius="6" BorderBrush="{StaticResource Line}" BorderThickness="1" ClipToBounds="True">
                 <Grid ColumnDefinitions="320,*" RowDefinitions="*,Auto,Auto">
                   <Border Grid.RowSpan="2" Background="#0A0A0A" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-                    <Image Source="{Binding Thumb}" Stretch="UniformToFill" MinHeight="200"/>
+                    <Image Source="{Binding Thumb}" Stretch="Uniform" MinHeight="200" VerticalAlignment="Center"/>
                   </Border>
 
                   <DockPanel Grid.Column="1" Margin="26,22,26,20">
@@ -91,7 +113,12 @@
                     </Grid>
 
                     <StackPanel Spacing="8">
-                      <TextBlock Text="{Binding Tagline}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}"/>
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Tagline}" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{StaticResource Dim2}" VerticalAlignment="Center"/>
+                        <Border IsVisible="{Binding IsNew}" Background="#EDEDED" CornerRadius="3" Padding="6,1">
+                          <TextBlock Text="NUOVO" FontSize="9" FontWeight="Bold" LetterSpacing="1" Foreground="#0E0E0E"/>
+                        </Border>
+                      </StackPanel>
                       <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold"/>
                       <TextBlock Text="{Binding Description}" FontSize="13" LineHeight="20" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
                       <ItemsControl ItemsSource="{Binding Tags}" Margin="0,4,0,0">

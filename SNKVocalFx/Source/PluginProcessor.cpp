@@ -66,5 +66,5 @@ void VocalFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     chopPhase.store (fx.chopPhase); chopGain.store (fx.chopGain);
 }
 
-juce::AudioProcessorEditor* VocalFxProcessor::createEditor() { return new VocalFxEditor (*this); }
+juce::AudioProcessorEditor* VocalFxProcessor::createEditor() { return new snkui::ScaledEditor<VocalFxEditor, VocalFxProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new VocalFxProcessor(); }

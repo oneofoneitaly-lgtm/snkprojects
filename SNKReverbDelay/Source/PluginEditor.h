@@ -4,6 +4,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
 /** anteprima nel tempo: ripetizioni del delay (L sopra, R sotto) e coda del riverbero */
 class SpaceView : public juce::Component
@@ -15,7 +16,7 @@ private:
     SpaceProcessor& proc;
 };
 
-class SpaceEditor : public juce::AudioProcessorEditor, private juce::Timer
+class SpaceEditor : public juce::Component, private juce::Timer
 {
 public:
     explicit SpaceEditor (SpaceProcessor&);

@@ -4,6 +4,7 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
+#include "../../Shared/SNKScaledEditor.h"
 
 namespace snkui
 {
@@ -55,7 +56,7 @@ private:
     float centre = 60.0f;
 };
 
-class SNKTuneEditor : public juce::AudioProcessorEditor, private juce::Timer
+class SNKTuneEditor : public juce::Component, private juce::Timer
 {
 public:
     explicit SNKTuneEditor (SNKTuneProcessor&);

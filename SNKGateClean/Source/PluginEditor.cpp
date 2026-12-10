@@ -7,7 +7,7 @@ using snkui::font;
 
 static constexpr float kTop = 0.0f, kBottom = -84.0f;
 
-GateEditor::GateEditor (GateProcessor& p) : AudioProcessorEditor (p), proc (p)
+GateEditor::GateEditor (GateProcessor& p) : proc (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;

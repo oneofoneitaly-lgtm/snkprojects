@@ -139,7 +139,7 @@ void SNKTuneProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
 juce::AudioProcessorEditor* SNKTuneProcessor::createEditor()
 {
     snklog::write ("apertura finestra...");
-    auto* e = new SNKTuneEditor (*this);
+    auto* e = new snkui::ScaledEditor<SNKTuneEditor, SNKTuneProcessor> (*this);
     snklog::write ("finestra creata");
     return e;
 }

@@ -87,7 +87,7 @@ void VocalChainProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     autoGain.store (s.autoLevel ? chain.autoGainDb : 0.0f);
 }
 
-juce::AudioProcessorEditor* VocalChainProcessor::createEditor() { return new VocalChainEditor (*this); }
+juce::AudioProcessorEditor* VocalChainProcessor::createEditor() { return new snkui::ScaledEditor<VocalChainEditor, VocalChainProcessor> (*this); }
 
 void VocalChainProcessor::getStateInformation (juce::MemoryBlock& destData)
 {

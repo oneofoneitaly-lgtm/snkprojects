@@ -125,7 +125,7 @@ void SpaceProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     wetPeak.store (space.wetPeak); duckDb.store (space.duckDb);
 }
 
-juce::AudioProcessorEditor* SpaceProcessor::createEditor() { return new SpaceEditor (*this); }
+juce::AudioProcessorEditor* SpaceProcessor::createEditor() { return new snkui::ScaledEditor<SpaceEditor, SpaceProcessor> (*this); }
 
 void SpaceProcessor::getStateInformation (juce::MemoryBlock& destData)
 {

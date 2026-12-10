@@ -18,7 +18,7 @@ namespace
 
 static String fmtDb (double v) { return (v > 0.05 ? "+" : "") + String (v, 1) + " dB"; }
 
-ClipperEditor::ClipperEditor (ClipperProcessor& p) : AudioProcessorEditor (p), proc (p)
+ClipperEditor::ClipperEditor (ClipperProcessor& p) : proc (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;

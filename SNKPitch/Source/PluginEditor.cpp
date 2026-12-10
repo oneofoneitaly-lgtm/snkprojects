@@ -13,7 +13,7 @@ static String noteText (float midi)
     return String (noteNames[((n % 12) + 12) % 12]) + String (n / 12 - 1);
 }
 
-PitchEditor::PitchEditor (PitchProcessor& p) : AudioProcessorEditor (p), proc (p)
+PitchEditor::PitchEditor (PitchProcessor& p) : proc (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;

@@ -75,5 +75,5 @@ void MasterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     }
 }
 
-juce::AudioProcessorEditor* MasterProcessor::createEditor() { return new MasterEditor (*this); }
+juce::AudioProcessorEditor* MasterProcessor::createEditor() { return new snkui::ScaledEditor<MasterEditor, MasterProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MasterProcessor(); }

@@ -70,5 +70,5 @@ void PitchProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     inLevel.store (pkIn); outLevel.store (pkOut);
 }
 
-juce::AudioProcessorEditor* PitchProcessor::createEditor() { return new PitchEditor (*this); }
+juce::AudioProcessorEditor* PitchProcessor::createEditor() { return new snkui::ScaledEditor<PitchEditor, PitchProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new PitchProcessor(); }

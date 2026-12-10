@@ -200,7 +200,7 @@ static void setupCombo (ComboBox& c, Label& l, const String& name, const StringA
     parent.addAndMakeVisible (l);
 }
 
-SNKTuneEditor::SNKTuneEditor (SNKTuneProcessor& p) : AudioProcessorEditor (p), proc (p), graph (p)
+SNKTuneEditor::SNKTuneEditor (SNKTuneProcessor& p) : proc (p), graph (p)
 {
     snklog::write ("editor: costruzione");
     setLookAndFeel (&lnf);

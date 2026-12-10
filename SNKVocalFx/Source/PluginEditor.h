@@ -4,8 +4,9 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "../../Shared/SNKUI.h"
+#include "../../Shared/SNKScaledEditor.h"
 
-class VocalFxEditor : public juce::AudioProcessorEditor, private juce::Timer
+class VocalFxEditor : public juce::Component, private juce::Timer
 {
 public:
     explicit VocalFxEditor (VocalFxProcessor&);

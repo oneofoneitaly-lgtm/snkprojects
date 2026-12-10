@@ -30,7 +30,9 @@
         "Effetto trap/robotico: VELOCITA' al massimo, FORZA 100% o tasto ROBOT.",
         "Il pulsante in alto (BYPASS - ORIGINALE) ti fa confrontare con la voce non corretta.",
         "Mettilo prima di SNK Vocal Chain."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-vocal-chain",
@@ -57,7 +59,9 @@
         "Se le S sono troppo taglienti alza S / SIBILANTI.",
         "Se la voce è schiacciata abbassa COMPRESSIONE.",
         "USCITA serve solo a regolare il volume finale."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-reverb-delay",
@@ -84,7 +88,9 @@
         "MIX DELAY e MIX REVERB decidono quanto si sentono gli effetti.",
         "DURATA lunga = riverbero grande; PRE-DELAY lo stacca dalla voce.",
         "LOW CUT e HIGH CUT tolgono bassi e acuti dagli effetti per tenere la voce pulita."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-master",
@@ -111,7 +117,9 @@
         "TETTO è il limite massimo: lascialo a -1 dB per lo streaming.",
         "BASSI MONO tiene i bassi al centro, utile per club e casse.",
         "GLUE incolla il mix, LARGHEZZA apre lo stereo: non esagerare."
-      ]
+      ],
+      "category": "mix",
+      "new": false
     },
     {
       "id": "snk-vocal-fx",
@@ -138,7 +146,9 @@
         "QUANTITA' decide quanto è forte l'effetto, MIX quanto resta della voce pulita.",
         "Il chop segue il BPM del progetto: controlla che FL sia in play.",
         "Per una frenata a nastro più completa usa SNK Tape Stop."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-clipper",
@@ -166,7 +176,9 @@
         "MORBIDEZZA alta = clip dolce; a zero è netto e duro.",
         "Oversampling 2x è il compromesso migliore; 4x per il master finale.",
         "COMPENSA VOLUME ti fa sentire solo il carattere, non il volume in più."
-      ]
+      ],
+      "category": "mix",
+      "new": false
     },
     {
       "id": "snk-pitch",
@@ -193,7 +205,9 @@
         "SEMITONI da -12 a +12: 12 = un'ottava.",
         "Formanti basse = voce grossa, alte = voce piccola.",
         "MIX al 50% crea un'armonia insieme alla voce originale."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-gate-clean",
@@ -220,7 +234,9 @@
         "SOGLIA: sotto questo livello il gate si chiude.",
         "RESPIRI abbassa i respiri senza tagliarli del tutto.",
         "APERTURA, TENUTA e CHIUSURA regolano quanto in fretta apre e chiude."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-vocal-suite",
@@ -247,7 +263,9 @@
         "Ogni blocco ha il suo pulsante ON per accenderlo o spegnerlo.",
         "MIX regola quanto resta della voce originale.",
         "Se usi la Suite non serve SNK Tune, Vocal Chain o Reverb & Delay."
-      ]
+      ],
+      "category": "voce",
+      "new": false
     },
     {
       "id": "snk-flow",
@@ -274,7 +292,9 @@
         "Premi GENERA più volte finché senti l'idea giusta.",
         "PITCH e STACCHI decidono quanti cambi di altezza e pause ci sono.",
         "FL deve essere in play per sentire il risultato a tempo."
-      ]
+      ],
+      "category": "creativo",
+      "new": false
     },
     {
       "id": "snk-melody",
@@ -306,7 +326,9 @@
       "open": [
         "Premi + sopra al Channel rack, scegli SNK Melody (SNK Projects) tra gli strumenti.",
         "Si apre la finestra del plugin: lì dentro scegli genere e premi GENERA."
-      ]
+      ],
+      "category": "creativo",
+      "new": false
     },
     {
       "id": "snk-tape-stop",
@@ -334,7 +356,9 @@
         "I tasti < > cambiano le battute mostrate, - e + fanno zoom; la linea bianca è dove si trova il brano.",
         "ACUTI chiude i suoni brillanti mentre rallenta, INSTABILITA' aggiunge il tremolio del nastro vero.",
         "Altri modi: MANUALE (pulsante FRENA, automatizzabile) oppure OGNI 1/2/4/8 BATTUTE a fine frase."
-      ]
+      ],
+      "category": "creativo",
+      "new": true
     },
     {
       "id": "snk-air",
@@ -362,7 +386,9 @@
         "ANTI-SIBILANTI abbassa quello che aggiunge quando la voce fa le S: alzalo se è tagliente.",
         "Il grafico mostra cosa aggiunge al suono; MIX lo dosa.",
         "Se ottieni troppo fruscio abbassa ARIA e BRILLANTEZZA."
-      ]
+      ],
+      "category": "voce",
+      "new": true
     }
   ]
 }

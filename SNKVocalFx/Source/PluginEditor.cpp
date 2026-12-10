@@ -7,7 +7,7 @@ using snkui::font;
 
 static String pct (double v) { return String (v, 0) + " %"; }
 
-VocalFxEditor::VocalFxEditor (VocalFxProcessor& p) : AudioProcessorEditor (p), proc (p)
+VocalFxEditor::VocalFxEditor (VocalFxProcessor& p) : proc (p)
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;

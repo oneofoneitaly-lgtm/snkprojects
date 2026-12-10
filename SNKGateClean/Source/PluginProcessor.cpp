@@ -76,5 +76,5 @@ void GateProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     }
 }
 
-juce::AudioProcessorEditor* GateProcessor::createEditor() { return new GateEditor (*this); }
+juce::AudioProcessorEditor* GateProcessor::createEditor() { return new snkui::ScaledEditor<GateEditor, GateProcessor> (*this); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new GateProcessor(); }
