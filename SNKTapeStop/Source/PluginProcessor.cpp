@@ -10,7 +10,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout TapeStopProcessor::createLay
 {
     juce::AudioProcessorValueTreeState::ParameterLayout l;
     l.add (bParam ("stop", "Frena", false));
-    l.add (cParam ("auto", "Automatico", { "Manuale", "Ogni battuta", "Ogni 2 battute", "Ogni 4 battute", "Ogni 8 battute" }, 0));
+    l.add (cParam ("auto", "Modo", { "Zone (le scegli tu)", "Manuale", "Ogni battuta", "Ogni 2 battute", "Ogni 4 battute", "Ogni 8 battute" }, 0));
     l.add (cParam ("window", "Dove frena", { "Ultimo quarto", "Ultimi 2 quarti", "Ultima battuta" }, 1));
     l.add (fParam ("time", "Durata frenata", 0.1f, 4.0f, 1.0f, "s", 0.6f, 0.01f));
     l.add (cParam ("style", "Stile", { "Nastro", "Vinile", "Turbo" }, 0));
@@ -21,6 +21,43 @@ juce::AudioProcessorValueTreeState::ParameterLayout TapeStopProcessor::createLay
     l.add (fParam ("mix", "Mix", 0.0f, 100.0f, 100.0f, "%"));
     l.add (fParam ("output", "Uscita", -24.0f, 12.0f, 0.0f, "dB"));
     return l;
+}
+
+void TapeStopProcessor::setZones (std::vector<Zone> z)
+{
+    std::sort (z.begin(), z.end(), [] (const Zone& a, const Zone& b) { return a.s < b.s; });
+    if ((int) z.size() > kMaxZones) z.resize ((size_t) kMaxZones);
+    juce::String str;
+    for (auto& q : z) str << juce::String (q.s, 3) << "," << juce::String (q.e, 3) << ";";
+    {
+        const juce::SpinLock::ScopedLockType l (zlock);
+        nZones = (int) z.size();
+        for (int i = 0; i < nZones; ++i) zones[(size_t) i] = z[(size_t) i];
+    }
+    apvts.state.setProperty ("zones", str, nullptr);
+}
+
+std::vector<TapeStopProcessor::Zone> TapeStopProcessor::getZones() const
+{
+    const juce::SpinLock::ScopedLockType l (zlock);
+    return std::vector<Zone> (zones.begin(), zones.begin() + nZones);
+}
+
+void TapeStopProcessor::parseZones()
+{
+    std::vector<Zone> z;
+    for (auto& item : juce::StringArray::fromTokens (apvts.state.getProperty ("zones").toString(), ";", ""))
+    {
+        auto parts = juce::StringArray::fromTokens (item, ",", "");
+        if (parts.size() == 2 && parts[1].getDoubleValue() > parts[0].getDoubleValue()) z.push_back ({ parts[0].getDoubleValue(), parts[1].getDoubleValue() });
+    }
+    setZones (z);
+}
+
+void TapeStopProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    SNKProcessorBase::setStateInformation (data, sizeInBytes);
+    parseZones();
 }
 
 void TapeStopProcessor::prepareToPlay (double sampleRate, int)
@@ -55,7 +92,15 @@ void TapeStopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     double bpm = 120.0, ppq = 0.0; bool playing = false;
     readTransport (bpm, ppq, playing);
     const double spb = rate * 60.0 / bpm;
-    const double cycle = autoMode == 0 ? 0.0 : 4.0 * (autoMode == 1 ? 1 : autoMode == 2 ? 2 : autoMode == 3 ? 4 : 8);
+    ppqNow.store (ppq); bpmNow.store (bpm); playingNow.store (playing);
+    std::array<Zone, kMaxZones> lz {}; int nz = 0;
+    if (autoMode == 0)
+    {
+        const juce::SpinLock::ScopedTryLockType l (zlock);
+        if (l.isLocked()) { lz = zones; nz = nZones; lastNz = nz; lastZones = zones; }
+        else { lz = lastZones; nz = lastNz; }
+    }
+    const double cycle = autoMode < 2 ? 0.0 : 4.0 * (autoMode == 2 ? 1 : autoMode == 3 ? 2 : autoMode == 4 ? 4 : 8);
     const double win = (int) p ("window") == 0 ? 1.0 : (int) p ("window") == 1 ? 2.0 : 4.0;
     const double beatsPerSample = bpm / (60.0 * rate);
 
@@ -65,14 +110,20 @@ void TapeStopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     float lvl = 0;
     for (int i = 0; i < n; ++i)
     {
-        if (autoMode > 0 && playing)
+        if (autoMode == 0 && playing)
+        {
+            snkts::Ph ph; float pr;
+            snkts::zoneCommand (ppq + i * beatsPerSample, lz.data(), nz, spb, s.durSec * rate, s.upSec * rate, s.gradual, ph, pr);
+            ts.force (ph, pr);
+        }
+        else if (autoMode >= 2 && playing)
         {
             const double pos = std::fmod (ppq + i * beatsPerSample, cycle);
             snkts::Ph ph; float pr;
             snkts::autoCommand (pos, cycle, juce::jmin (win, cycle), spb, s.durSec * rate, s.upSec * rate, s.gradual, ph, pr);
             ts.force (ph, pr);
         }
-        else ts.stepManual (autoMode == 0 && manualStop);
+        else ts.stepManual (autoMode == 1 && manualStop);
 
         float io[2] = { d0[i], d1 ? d1[i] : d0[i] };
         ts.process (io);

@@ -312,7 +312,7 @@
       "id": "snk-tape-stop",
       "name": "SNK Tape Stop",
       "tagline": "Effetto  ·  Frenata a nastro",
-      "description": "Il classico effetto del nastro che si ferma, per voce e tracce: l'altezza scende e il suono si spegne. A mano con un pulsante oppure automatico a fine battuta, a tempo col brano. Stile nastro, vinile o turbo, ripartenza graduale e tono regolabile.",
+      "description": "Il classico effetto del nastro che si ferma, ma lo fai solo dove vuoi tu: trascini sulla linea del tempo del plugin le zone del brano in cui il nastro frena e poi riparte, a tempo col progetto. Stile nastro, vinile o turbo, ripartenza graduale, acuti e instabilità regolabili. Ci sono anche il modo manuale col pulsante e quello automatico a fine battuta.",
       "tags": [
         "VST3",
         "64-bit",
@@ -324,16 +324,16 @@
       "image": "snk-tape-stop.png",
       "bundle": "SNK Tape Stop.vst3",
       "use": [
-        "Mettilo sulla traccia della voce o su un gruppo di tracce.",
-        "In modo MANUALE premi FRENA: il nastro rallenta fino a fermarsi. Rilascia: riparte.",
-        "Oppure scegli MODO AUTOMATICO (Ogni 2, 4 o 8 battute): frena da solo a fine frase a tempo col brano.",
+        "Mettilo sulla traccia (o sul gruppo) dove vuoi il tape stop e fai partire il brano in FL.",
+        "Nella linea del tempo del plugin trascina col mouse sulle battute dove vuoi la frenata: nasce una zona.",
+        "Il nastro frena all'inizio della zona, resta fermo fino alla fine e poi riparte. Allunga o sposta la zona dai bordi, doppio click per cancellarla.",
         "Scegli lo stile: NASTRO (motore che si spegne), VINILE (frenata costante) o TURBO (cade subito)."
       ],
       "setup": [
-        "DURATA è quanto ci mette a fermarsi; con RIPARTENZA GRADUALE riparte lentamente invece di scattare.",
+        "DURATA è quanto ci mette a fermarsi; con RIPARTENZA GRADUALE riparte piano invece di scattare.",
+        "I tasti < > cambiano le battute mostrate, - e + fanno zoom; la linea bianca è dove si trova il brano.",
         "ACUTI chiude i suoni brillanti mentre rallenta, INSTABILITA' aggiunge il tremolio del nastro vero.",
-        "Il pulsante FRENA si può automatizzare nel DAW: click destro > Crea clip di automazione.",
-        "In modo automatico FL deve essere in play, e DOVE FRENA decide la lunghezza della finestra."
+        "Altri modi: MANUALE (pulsante FRENA, automatizzabile) oppure OGNI 1/2/4/8 BATTUTE a fine frase."
       ]
     },
     {

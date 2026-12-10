@@ -60,6 +60,31 @@ namespace snkts
         else                     { ph = Up;   prog = du > 0 ? (float) ((tau - (W - du)) / du) : 1.0f; }
     }
 
+    struct Zone { double s = 0, e = 0; };   // in quarti (beat)
+
+    /** comando dalle zone scelte dall'utente: dentro una zona il nastro frena e resta fermo fino alla fine, poi riparte */
+    inline void zoneCommand (double pos, const Zone* z, int n, double spb, double durSamples, double upSamples,
+                             bool gradual, Ph& ph, float& prog)
+    {
+        ph = Live; prog = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            const double len = (z[i].e - z[i].s) * spb;
+            if (pos >= z[i].s && pos < z[i].e)
+            {
+                const double tau = (pos - z[i].s) * spb, dd = std::max (1.0, std::min (durSamples, len));
+                if (tau < dd) { ph = Down; prog = (float) (tau / dd); }
+                else          { ph = Hold; prog = 1.0f; }
+                return;
+            }
+            if (gradual && pos >= z[i].e)
+            {
+                const double tau = (pos - z[i].e) * spb;
+                if (tau < upSamples) { ph = Up; prog = (float) (tau / upSamples); return; }
+            }
+        }
+    }
+
     class TapeStop
     {
     public:
