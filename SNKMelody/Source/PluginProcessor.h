@@ -7,6 +7,8 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "MelodyEngine.h"
 #include "SynthEngine.h"
+#include "BeatEngine.h"
+#include "BeatSynth.h"
 #include "../../SNKReverbDelay/Source/SpaceDSP.h"
 
 class MelodyProcessor : public juce::AudioProcessor
@@ -47,7 +49,12 @@ public:
     bool canForward() const { return histPos + 1 < (int) history.size(); }
     int  historyPos() const { return histPos; }
     int  historySize() const { return (int) history.size(); }
-    juce::File exportMidi (bool melody, bool chords);
+    /** maschera: 1 melodia, 2 accordi, 4 basso, 8 batteria, 16 effetti */
+    juce::File exportMidi (int mask);
+    int allMask() const;
+    void createBeat();
+    void removeBeat();
+    bool hasBeat() const { return pat.hasBeat(); }
     juce::File exportWav();
     void auditionNote (int note, bool chord) { audition.store (note | (chord ? 0x1000 : 0)); }
 
@@ -65,21 +72,26 @@ private:
 
     double sr = 44100; int maxBlock = 512;
     snkml::Synth synth;
+    snkml::BeatSynth beat;
     snkrd::Space space;
-    juce::AudioBuffer<float> tmp;
+    juce::AudioBuffer<float> tmp, beatBuf;
 
     snkml::Pattern pat;
     std::vector<snkml::Pattern> history; int histPos = -1;
 
     std::vector<snkml::Note> playNotes; double playLen = 16.0; int minMel = 128;
-    bool inChord[128] = {};
-    bool isChordNote (int pitch, double beat) const;
+    bool inChord[128] = {}; uint8_t inLayer[128] = {};
+    struct Cls { int layer = 0; bool chord = false; };
+    Cls classify (int pitch, double beatPos) const;
+    void addBeatIfHad (snkml::Pattern&, bool had, uint32_t seed);
+    void routeOn (int layer, int note, float vel, bool chord, int sound, int csound, float tone, double bpm);
+    void routeOff (int layer, int note, bool chord);
     juce::SpinLock notesLock;
     bool wasRunning = false; int lastMode = 0;
     double internalBeat = 0;
     std::atomic<int> audition { -1 };
     int audNote = -1, audLeft = 0; bool audChord = false;
-    struct Ev { int offset; bool on; int note; float vel; bool chord; bool fromPattern = false; };
+    struct Ev { int offset; bool on; int note; float vel; bool chord; bool fromPattern = false; int layer = 0; };
     std::vector<Ev> events;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MelodyProcessor)
 };

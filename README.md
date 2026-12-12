@@ -92,7 +92,7 @@ Trascina una voce gia' registrata (o registrala da FL) e premi GENERA: crea un f
 
 ## SNK Melody
 
-Premi GENERA e hai una melodia con accordi per iniziare il beat: 8 generi, tutte le tonalita', 6 scale e 8 suoni. VARIA per cambiarla un po', avanti e indietro tra le idee, piano roll modificabile. Trascina in FL melodia e accordi in MIDI o l'audio in WAV.
+Premi GENERA e hai una melodia con accordi: 8 generi, tutte le tonalita', 6 scale. VARIA per cambiarla un po', piano roll modificabile. Poi CREA BEAT: basso (808, sub, synth, pluck), batteria ed effetti nascono dalla melodia scelta, stessa tonalita' e stessi accordi, con ENERGIA regolabile. Trascina in FL tutto insieme o ogni parte da sola in MIDI, oppure l'audio in WAV.
 
 ![SNK Melody](docs/snk-melody.png)
 

@@ -18,6 +18,7 @@ struct Note
     double start = 0, len = 0.5;   // in quarti
     float  vel = 0.8f;
     bool   chord = false;          // false = melodia
+    uint8_t layer = 0;             // 0 melodia/accordi, 1 basso, 2 batteria, 3 effetti
 };
 
 struct Pattern
@@ -26,6 +27,8 @@ struct Pattern
     int bars = 4, key = 9, scale = 0, genre = 0;
     std::vector<int> chordDeg;     // grado dell'accordo per ogni battuta
     uint32_t seed = 0;
+    bool hasBeat() const { for (auto& n : notes) if (n.layer > 0) return true; return false; }
+    void stripBeat() { notes.erase (std::remove_if (notes.begin(), notes.end(), [] (const Note& n) { return n.layer > 0; }), notes.end()); }
 };
 
 // ---------------------------------------------------------------- scale
@@ -154,7 +157,7 @@ public:
         if (keepRhythm)
         {
             for (auto& n : p.notes)
-                if (! n.chord && uni() < 0.45f)
+                if (! n.chord && n.layer == 0 && uni() < 0.45f)
                 {
                     const int d = midiToDegree (p.key, p.scale, n.pitch, 3) + irand (-2, 2);
                     n.pitch = degreeToMidi (p.key, p.scale, d, 3);
@@ -164,7 +167,7 @@ public:
         {
             const int barLen = 4;
             for (auto& n : p.notes)
-                if (! n.chord && uni() < 0.35f)
+                if (! n.chord && n.layer == 0 && uni() < 0.35f)
                 {
                     const double nb = std::floor (n.start / barLen) * barLen;
                     const double ns = nb + std::clamp (std::round ((n.start - nb) * 4 + irand (-1, 1)) / 4.0, 0.0, 3.75);

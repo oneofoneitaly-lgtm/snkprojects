@@ -300,7 +300,7 @@
       "id": "snk-melody",
       "name": "SNK Melody",
       "tagline": "Strumento  ·  Generatore melodie",
-      "description": "Premi GENERA e hai una melodia con accordi per iniziare il beat: 8 generi, tutte le tonalita', 6 scale e 8 suoni. VARIA per cambiarla un po', avanti e indietro tra le idee, piano roll modificabile. Trascina in FL melodia e accordi in MIDI o l'audio in WAV.",
+      "description": "Premi GENERA e hai una melodia con accordi, poi CREA BEAT: basso, batteria ed effetti nascono dalla melodia che hai scelto, nella stessa tonalita' e sugli stessi accordi. 8 generi, tutte le tonalita', 6 scale. Trascina in FL tutto insieme, o solo basso, batteria ed effetti, in MIDI oppure l'audio in WAV.",
       "tags": [
         "VST3",
         "64-bit",
@@ -312,16 +312,16 @@
       "image": "snk-melody.png",
       "bundle": "SNK Melody.vst3",
       "use": [
-        "Scegli GENERE, TONALITA' e SCALA in alto.",
-        "Premi GENERA: ottieni una melodia con gli accordi.",
-        "Premi VARIA per cambiarla un po', avanti e indietro tra le idee.",
-        "Trascina MELODIA, ACCORDI o TUTTO dentro il piano roll di SNK Melody in FL (non nella playlist)."
+        "Scegli GENERE, TONALITA' e SCALA in alto e premi GENERA: ottieni una melodia con gli accordi.",
+        "Premi VARIA per cambiarla un po', avanti e indietro tra le idee, finché ti piace.",
+        "Premi CREA BEAT: arrivano basso, batteria ed effetti, costruiti sulla melodia. NUOVO ne fa un altro, TOGLI lo cancella.",
+        "Trascina TUTTO dentro il piano roll di SNK Melody in FL (non nella playlist), oppure solo BASSO, BATTERIA o EFFETTI."
       ],
       "setup": [
-        "SUONO MELODIA e SUONO ACCORDI: scegli tra 20 suoni (piano, archi, chitarra, 808, supersaw...).",
-        "POCHE / NORMALI / TANTE decide quante note ci sono; ALTEZZA e LUNGHEZZA le spostano e le allungano.",
-        "SEGUI FL fa suonare il plugin insieme al brano mentre FL è in play.",
-        "REVERB, DELAY e VOLUME regolano spazio e livello."
+        "ENERGIA decide quanto è pieno il beat: calmo (pochi colpi, hi-hat radi) o forte (hi-hat veloci, rulli, riempimenti).",
+        "SUONO BASSO: 808, sub pulito, synth o pluck. I tre pulsanti BASSO, BATT. e FX accendono e spengono ogni parte.",
+        "I volumi BASSO, BATTERIA ed EFFETTI bilanciano il beat contro la melodia.",
+        "SUONO MELODIA e SUONO ACCORDI: scegli tra 20 suoni; REVERB, DELAY e VOLUME regolano spazio e livello. SEGUI FL fa suonare il plugin insieme al brano."
       ],
       "open": [
         "Premi + sopra al Channel rack, scegli SNK Melody (SNK Projects) tra gli strumenti.",
@@ -392,6 +392,11 @@
     }
   ],
   "news": [
+    {
+      "date": "12 dicembre 2026",
+      "title": "SNK Melody ora fa il beat completo",
+      "text": "Dopo aver scelto la melodia premi CREA BEAT: basso 808, batteria (kick, snare, hi-hat, percussioni) ed effetti (impact, riser, reverse) nascono dalla melodia, nella stessa tonalità e sugli stessi accordi. Puoi trascinare tutto in FL o ogni parte da sola."
+    },
     {
       "date": "10 dicembre 2026",
       "title": "SNK Tape Stop: scegli tu dove frena",

@@ -11,7 +11,7 @@ static bool isBlack (int p) { const int k = p % 12; return k == 1 || k == 3 || k
 void PianoRoll::updateRange()
 {
     int mn = 127, mx = 0;
-    for (auto& n : proc.pattern().notes) { mn = jmin (mn, n.pitch); mx = jmax (mx, n.pitch); }
+    for (auto& n : proc.pattern().notes) { if (n.layer > 0) continue; mn = jmin (mn, n.pitch); mx = jmax (mx, n.pitch); }
     if (mn > mx) { mn = 55; mx = 79; }
     lo = mn - 2; hi = mx + 3;
     while (hi - lo < 30) { --lo; if (hi - lo < 30) ++hi; }
@@ -46,9 +46,9 @@ int PianoRoll::hitNote (Point<int> pt) const
 {
     const auto& ns = proc.pattern().notes;
     for (int i = (int) ns.size() - 1; i >= 0; --i)   // melodia sopra agli accordi
-        if (! ns[(size_t) i].chord && noteRect (ns[(size_t) i]).expanded (0, 1).contains (pt.toFloat())) return i;
+        if (ns[(size_t) i].layer == 0 && ! ns[(size_t) i].chord && noteRect (ns[(size_t) i]).expanded (0, 1).contains (pt.toFloat())) return i;
     for (int i = (int) ns.size() - 1; i >= 0; --i)
-        if (ns[(size_t) i].chord && noteRect (ns[(size_t) i]).contains (pt.toFloat())) return i;
+        if (ns[(size_t) i].layer == 0 && ns[(size_t) i].chord && noteRect (ns[(size_t) i]).contains (pt.toFloat())) return i;
     return -1;
 }
 
@@ -103,7 +103,7 @@ void PianoRoll::paint (Graphics& g)
     for (int i = 0; i < (int) pt.notes.size(); ++i)
     {
         const auto& n = pt.notes[(size_t) i];
-        if (n.pitch < lo || n.pitch > hi) continue;
+        if (n.layer > 0 || n.pitch < lo || n.pitch > hi) continue;
         auto nr = noteRect (n).reduced (0.5f, 1.0f);
         if (n.chord)
         {
@@ -196,6 +196,72 @@ void PianoRoll::mouseDoubleClick (const MouseEvent& e)
     selected = -1; repaint();
 }
 
+// ====================================================================== corsie del beat
+void BeatLanes::paint (Graphics& g)
+{
+    const auto& pt = proc.pattern();
+    const char* names[] = { "BASSO", "KICK", "SNARE", "HAT", "PERC", "FX" };
+    const bool on[] = { proc.p ("bassOn") > 0.5f, proc.p ("drumsOn") > 0.5f, proc.p ("drumsOn") > 0.5f, proc.p ("drumsOn") > 0.5f, proc.p ("drumsOn") > 0.5f, proc.p ("fxOn") > 0.5f };
+    const int lw = 46;
+    auto area = getLocalBounds().withTrimmedLeft (lw).toFloat();
+    const float rh = area.getHeight() / 6.0f;
+    for (int r = 0; r < 6; ++r)
+    {
+        const float y = area.getY() + r * rh;
+        g.setColour (r % 2 ? Colour (0xff141414) : Colour (0xff181818)); g.fillRect (area.getX(), y, area.getWidth(), rh);
+        g.setColour (on[r] ? snkui::dim : snkui::dim2); g.setFont (font (9.5f, true, 0.1f));
+        g.drawText (names[r], Rectangle<float> (0.0f, y, (float) lw - 6.0f, rh), Justification::centredLeft);
+    }
+    for (int b = 0; b <= pt.bars; ++b)
+    {
+        const float x = area.getX() + b * area.getWidth() / (float) pt.bars;
+        g.setColour (b % 4 == 0 ? snkui::line.brighter (0.45f) : snkui::line); g.drawVerticalLine ((int) x, area.getY(), area.getBottom());
+    }
+    if (! pt.hasBeat())
+    {
+        g.setColour (snkui::dim); g.setFont (font (11.5f));
+        g.drawFittedText ("Premi CREA BEAT: basso, batteria ed effetti nascono dalla melodia che hai scelto", area.toNearestInt().reduced (14, 0), Justification::centred, 2);
+        return;
+    }
+    const double L = pt.bars * 4.0;
+    int bmin = 127, bmax = 0;
+    for (auto& n : pt.notes) if (n.layer == 1) { bmin = jmin (bmin, n.pitch); bmax = jmax (bmax, n.pitch); }
+    for (auto& n : pt.notes)
+    {
+        if (n.layer == 0) continue;
+        int row = 0;
+        if (n.layer == 2) row = n.pitch == 36 ? 1 : (n.pitch == 38 || n.pitch == 39) ? 2 : (n.pitch == 42 || n.pitch == 46) ? 3 : 4;
+        else if (n.layer == 3) row = 5;
+        const float x0 = area.getX() + (float) (n.start / L) * area.getWidth();
+        const float w = jmax (2.0f, (float) (n.len / L) * area.getWidth());
+        const float y = area.getY() + row * rh;
+        const float al = (on[row] ? 1.0f : 0.25f);
+        if (n.layer == 1)
+        {
+            const float f = bmax > bmin ? (float) (bmax - n.pitch) / (float) (bmax - bmin) : 0.5f;
+            g.setColour (snkui::accent.withAlpha (al * (0.55f + 0.45f * n.vel)));
+            g.fillRoundedRectangle (x0, y + 2.0f + f * (rh - 8.0f), w, 4.0f, 1.5f);
+        }
+        else if (n.layer == 2)
+        {
+            const float h = (rh - 5.0f) * (0.4f + 0.6f * n.vel);
+            g.setColour ((row == 1 ? snkui::accent : row == 2 ? snkui::accent2 : snkui::dim).withAlpha (al * (0.6f + 0.4f * n.vel)));
+            g.fillRect (x0, y + (rh - h) * 0.5f, jmin (w, 3.0f), h);
+        }
+        else
+        {
+            g.setColour (snkui::accent2.withAlpha (al * 0.75f));
+            g.fillRoundedRectangle (x0, y + 3.0f, w, rh - 6.0f, 2.0f);
+        }
+    }
+    const double pb = proc.playBeat.load();
+    if (pb >= 0)
+    {
+        const float x = area.getX() + (float) (pb / L) * area.getWidth();
+        g.setColour (Colours::white.withAlpha (0.8f)); g.drawVerticalLine ((int) x, area.getY(), area.getBottom());
+    }
+}
+
 // ====================================================================== trascina
 void DragBox::paint (Graphics& g)
 {
@@ -220,11 +286,14 @@ void DragBox::mouseDrag (const MouseEvent& e)
 
 // ====================================================================== editor
 MelodyPanel::MelodyPanel (MelodyProcessor& p)
-    : proc (p), roll (p),
-      dragAll ("TUTTO", "melodia + accordi nel piano roll", [&p] { return p.exportMidi (true, true); }),
-      dragMel ("MELODIA", "solo melodia", [&p] { return p.exportMidi (true, false); }),
-      dragChords ("ACCORDI", "accordi con il basso", [&p] { return p.exportMidi (false, true); }),
-      dragAudio ("AUDIO", "WAV col suono e gli effetti", [&p] { return p.exportWav(); })
+    : proc (p), lanes (p), roll (p),
+      dragAll ("TUTTO", "tutto insieme", [&p] { return p.exportMidi (p.allMask()); }),
+      dragMel ("MELODIA", "solo melodia", [&p] { return p.exportMidi (1); }),
+      dragChords ("ACCORDI", "con il basso", [&p] { return p.exportMidi (2); }),
+      dragBass ("BASSO", "808 / sub", [&p] { return p.exportMidi (4); }),
+      dragDrums ("BATTERIA", "kick snare hat", [&p] { return p.exportMidi (8); }),
+      dragFx ("EFFETTI", "riser e impact", [&p] { return p.exportMidi (16); }),
+      dragAudio ("AUDIO", "WAV completo", [&p] { return p.exportWav(); })
 {
     setLookAndFeel (&lnf);
     auto& st = p.apvts;
@@ -237,6 +306,10 @@ MelodyPanel::MelodyPanel (MelodyProcessor& p)
     cvol.setup    (*this, st, "cvol",    "ACCORDI",   pct);
     volume.setup  (*this, st, "volume",  "VOLUME",    [] (double v) { return (v > 0.05 ? "+" : "") + String (v, 1) + " dB"; }, true);
     volume.slider.setDoubleClickReturnValue (true, 0.0);
+    energy.setup (*this, st, "energy", "ENERGIA", [] (double v) { return v < 30 ? String ("CALMO") : v > 70 ? String ("FORTE") : String ("MEDIO"); });
+    bvol.setup   (*this, st, "bvol",   "BASSO",    pct);
+    dvol.setup   (*this, st, "dvol",   "BATTERIA", pct);
+    fvol.setup   (*this, st, "fvol",   "EFFETTI",  pct);
 
     setupCombo (genre, "genre", "GENERE");
     setupCombo (key, "key", "TONALITA'");
@@ -245,6 +318,24 @@ MelodyPanel::MelodyPanel (MelodyProcessor& p)
     setupCombo (octave, "octave", "ALTEZZA");
     setupCombo (sound, "sound", "SUONO MELODIA");
     setupCombo (csound, "csound", "SUONO ACCORDI");
+    setupCombo (bsound, "bsound", "SUONO BASSO");
+
+    for (auto* b : { &bassBtn, &drumsBtn, &fxBtn }) b->setClickingTogglesState (true);
+    bassAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (st, "bassOn", bassBtn);
+    drumsAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (st, "drumsOn", drumsBtn);
+    fxAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (st, "fxOn", fxBtn);
+    bassBtn.setTooltip ("Accendi o spegni il basso");
+    drumsBtn.setTooltip ("Accendi o spegni la batteria");
+    fxBtn.setTooltip ("Accendi o spegni gli effetti (riser, impact, reverse)");
+    beatBtn.setToggleState (true, dontSendNotification);
+    beatBtn.onClick = [this] { proc.createBeat(); repaint (beatArea); };
+    beatBtn.setTooltip ("Crea basso, batteria ed effetti sulla melodia che hai scelto");
+    newBeatBtn.onClick = [this] { proc.createBeat(); repaint (beatArea); };
+    newBeatBtn.setTooltip ("Un altro beat sulla stessa melodia");
+    noBeatBtn.onClick = [this] { proc.removeBeat(); repaint (beatArea); };
+    noBeatBtn.setTooltip ("Toglie basso, batteria ed effetti");
+    for (auto* b : { &beatBtn, &newBeatBtn, &noBeatBtn, &bassBtn, &drumsBtn, &fxBtn }) addAndMakeVisible (b);
+    addAndMakeVisible (lanes);
 
     chordsBtn.setClickingTogglesState (true);
     chordsAtt = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (st, "chords", chordsBtn);
@@ -263,9 +354,9 @@ MelodyPanel::MelodyPanel (MelodyProcessor& p)
     followBtn.setTooltip ("Acceso: la melodia suona da sola quando FL e' in play. Spento: suonano solo le note che metti nel piano roll di SNK Melody.");
     for (auto* b : { &generateBtn, &varyBtn, &backBtn, &fwdBtn, &playBtn, &chordsBtn, &followBtn }) addAndMakeVisible (b);
     addAndMakeVisible (roll);
-    addAndMakeVisible (dragAll); addAndMakeVisible (dragMel); addAndMakeVisible (dragChords); addAndMakeVisible (dragAudio);
+    for (auto* d : { &dragAll, &dragMel, &dragChords, &dragBass, &dragDrums, &dragFx, &dragAudio }) addAndMakeVisible (d);
     roll.updateRange();
-    setSize (1240, 820);
+    setSize (1240, 1060);
     startTimerHz (30);
 }
 
@@ -293,7 +384,7 @@ void MelodyPanel::timerCallback()
     fwdBtn.setEnabled (proc.canForward());
     playBtn.setToggleState (proc.preview.load(), dontSendNotification);
     if (seenSeed != (int) proc.pattern().seed) { seenSeed = (int) proc.pattern().seed; roll.updateRange(); repaint (genArea); }
-    roll.repaint();
+    roll.repaint(); lanes.repaint();
 }
 
 void MelodyPanel::paint (Graphics& g)
@@ -315,13 +406,16 @@ void MelodyPanel::paint (Graphics& g)
         g.setColour (snkui::dim); g.setFont (font (11.0f));
         g.drawText (info, rollArea.reduced (18, 0).removeFromTop (30), Justification::centredRight);
     }
+    snkui::drawPanel (g, beatArea, "3  BEAT");
+    g.setColour (snkui::dim2); g.setFont (font (10.5f));
+    g.drawText ("Basso, batteria ed effetti seguono la melodia.", Rectangle<int> (beatArea.getX() + 18, beatArea.getY() + 36 + 124, 340, 18), Justification::centredLeft);
     snkui::drawPanel (g, rollArea, "MELODIA");
     g.setColour (snkui::dim2); g.setFont (font (10.5f));
     g.drawText ("clicca per aggiungere   trascina per spostare   bordo destro per allungare   doppio clic o tasto destro per togliere",
                 rollArea.reduced (18, 0).removeFromBottom (24), Justification::centredLeft);
-    snkui::drawPanel (g, dragArea, "3  TRASCINA IN FL");
+    snkui::drawPanel (g, dragArea, "4  TRASCINA IN FL");
     g.setColour (snkui::dim); g.setFont (font (11.0f));
-    g.drawFittedText ("Apri il piano roll di SNK Melody in FL e trascina TUTTO li dentro (non nella playlist): suona con questi suoni e la modifichi quando vuoi.",
+    g.drawFittedText ("Apri il piano roll di SNK Melody in FL e trascina TUTTO li dentro (non nella playlist): melodia, accordi, basso e batteria suonano con i suoni del plugin.",
                       dragArea.reduced (18, 0).withTrimmedTop (34).removeFromLeft (250).withTrimmedBottom (6), Justification::topLeft, 5);
     snkui::drawFooter (g, getLocalBounds(), "SNK Melody", JucePlugin_VersionString);
 }
@@ -367,6 +461,30 @@ void MelodyPanel::resized()
         for (auto* k : { &tone, &rev, &dly, &mvol, &cvol, &volume }) k->setBounds (in.removeFromLeft (w));
     }
     body.removeFromTop (14);
+    beatArea = body.removeFromTop (190);
+    {
+        auto in = beatArea.reduced (18, 0).withTrimmedTop (36).withTrimmedBottom (14);
+        auto left = in.removeFromLeft (170);
+        beatBtn.setBounds (left.removeFromTop (74));
+        left.removeFromTop (10);
+        auto r = left.removeFromTop (34);
+        newBeatBtn.setBounds (r.removeFromLeft (81)); r.removeFromLeft (8);
+        noBeatBtn.setBounds (r.removeFromLeft (81));
+        in.removeFromLeft (16);
+        auto mid = in.removeFromLeft (170);
+        placeCombo (bsound, mid.removeFromTop (56)); mid.removeFromTop (6);
+        auto tg = mid.removeFromTop (28);
+        const int tw = (tg.getWidth() - 12) / 3;
+        bassBtn.setBounds (tg.removeFromLeft (tw)); tg.removeFromLeft (6);
+        drumsBtn.setBounds (tg.removeFromLeft (tw)); tg.removeFromLeft (6);
+        fxBtn.setBounds (tg);
+        in.removeFromLeft (14);
+        auto kn = in.removeFromLeft (4 * 84);
+        for (auto* k : { &energy, &bvol, &dvol, &fvol }) k->setBounds (kn.removeFromLeft (84));
+        in.removeFromLeft (14);
+        lanes.setBounds (in);
+    }
+    body.removeFromTop (14);
     dragArea = body.removeFromBottom (120);
     body.removeFromBottom (14);
     rollArea = body;
@@ -374,10 +492,11 @@ void MelodyPanel::resized()
     {
         auto in = dragArea.reduced (18, 0).withTrimmedTop (34).withTrimmedBottom (14);
         in.removeFromLeft (270);
-        const int w = (in.getWidth() - 36) / 4;
-        dragAll.setBounds (in.removeFromLeft (w)); in.removeFromLeft (12);
-        dragMel.setBounds (in.removeFromLeft (w)); in.removeFromLeft (12);
-        dragChords.setBounds (in.removeFromLeft (w)); in.removeFromLeft (12);
+        const int w = (in.getWidth() - 6 * 10) / 7;
+        for (auto* d : { &dragAll, &dragMel, &dragChords, &dragBass, &dragDrums, &dragFx })
+        {
+            d->setBounds (in.removeFromLeft (w)); in.removeFromLeft (10);
+        }
         dragAudio.setBounds (in);
     }
 }

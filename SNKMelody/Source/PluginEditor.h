@@ -33,6 +33,16 @@ private:
     int selected = -1;
 };
 
+/** corsie del beat: basso, cassa, rullante, hi-hat, percussioni ed effetti, sotto la melodia */
+class BeatLanes : public juce::Component
+{
+public:
+    explicit BeatLanes (MelodyProcessor& p) : proc (p) {}
+    void paint (juce::Graphics&) override;
+private:
+    MelodyProcessor& proc;
+};
+
 class DragBox : public juce::Component
 {
 public:
@@ -66,13 +76,16 @@ private:
 
     MelodyProcessor& proc;
     snkui::LookAndFeel lnf;
-    snkui::Knob density, tone, rev, dly, mvol, cvol, volume;
-    Combo genre, key, scale, bars, octave, sound, csound;
+    snkui::Knob density, tone, rev, dly, mvol, cvol, volume, energy, bvol, dvol, fvol;
+    Combo genre, key, scale, bars, octave, sound, csound, bsound;
     juce::TextButton generateBtn { "GENERA" }, varyBtn { "VARIA" }, backBtn { "<" }, fwdBtn { ">" }, playBtn { "ASCOLTA" }, chordsBtn { "ACCORDI" }, followBtn { "SEGUI FL" };
+    juce::TextButton beatBtn { "CREA BEAT" }, newBeatBtn { "NUOVO" }, noBeatBtn { "TOGLI" }, bassBtn { "BASSO" }, drumsBtn { "BATT." }, fxBtn { "FX" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bassAtt, drumsAtt, fxAtt;
+    BeatLanes lanes;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> chordsAtt, followAtt;
     PianoRoll roll;
-    DragBox dragAll, dragMel, dragChords, dragAudio;
-    juce::Rectangle<int> genArea, soundArea, rollArea, dragArea;
+    DragBox dragAll, dragMel, dragChords, dragBass, dragDrums, dragFx, dragAudio;
+    juce::Rectangle<int> genArea, soundArea, beatArea, rollArea, dragArea;
     int seenSeed = -1;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MelodyPanel)
 };
