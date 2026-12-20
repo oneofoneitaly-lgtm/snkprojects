@@ -96,6 +96,12 @@ Premi GENERA e hai una melodia con accordi: 8 generi, tutte le tonalita', 6 scal
 
 ![SNK Melody](docs/snk-melody.png)
 
+## SNK Beat
+
+Scegli genere, BPM, durata e suoni, premi GENERA: ottieni un beat intero con intro, strofa, ritornello, ponte, switch e outro. 14 generi (trap, drill, faneto, glocky, lo-fi, pop, house, hyperpop...), 36 suoni (piano, chitarre, campane, glock, synth, pad), 7 bassi e 8 kit batteria. Anteprima da ascoltare e variare, sezioni da rifare una per una, piano roll modificabile. Trascina in FL tutto o ogni strumento in MIDI, oppure l'audio in WAV nel playlist.
+
+![SNK Beat](docs/snk-beat.png)
+
 ## SNK Tape Stop
 
 Frenata a nastro per voce e tracce: pulsante manuale oppure automatico a fine battuta a tempo col brano. Stile nastro, vinile o turbo, ripartenza graduale, acuti e instabilita' regolabili.

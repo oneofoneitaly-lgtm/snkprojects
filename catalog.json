@@ -389,9 +389,49 @@
       ],
       "category": "voce",
       "new": true
+    },
+    {
+      "id": "snk-beat",
+      "name": "SNK Beat",
+      "tagline": "Strumento  ·  Beat completo in un clic",
+      "description": "Scegli genere, BPM, durata e i suoni che vuoi, premi GENERA e ottieni un beat intero: intro, strofa, ritornello, ponte, switch e outro, con melodia, accordi, arpeggio, pad, basso, batteria ed effetti. Lo ascolti subito nell'anteprima e puoi cambiarlo: VARIA, rifai una sola sezione, sposta le note nel piano roll. 14 generi (trap, drill, faneto, glocky, lo-fi, pop, house, hyperpop...) e 36 suoni: piano, arpa, chitarre, campane, glock, synth. Trascina in FL il tutto o ogni strumento in MIDI, oppure l'audio in WAV nel playlist.",
+      "tags": [
+        "VST3",
+        "64-bit",
+        "FL Studio 12 - 2025",
+        "Strumento + MIDI"
+      ],
+      "version": "1.0.0",
+      "asset": "SNKBeat-VST3-win64.zip",
+      "image": "snk-beat.png",
+      "bundle": "SNK Beat.vst3",
+      "use": [
+        "Scegli GENERE, TONALITA', SCALA, DURATA e BPM, poi premi GENERA: nasce un beat completo con tutte le sezioni.",
+        "Premi ASCOLTA per sentirlo qui dentro, anche con FL fermo. Clicca una sezione del BRANO per sentirla da li' (RIPETI la fa girare in loop).",
+        "VARIA cambia un po' il brano, RIFAI SEZIONE cambia solo quella scelta, le frecce < > tornano alle versioni precedenti.",
+        "Per lo SWITCH: scegli una sezione e metti TIPO DI SEZIONE su SWITCH, il beat cambia suoni e ritmo in quel punto.",
+        "Trascina TUTTO (o un solo strumento) dentro il piano roll di SNK Beat in FL, oppure AUDIO nel playlist di FL."
+      ],
+      "setup": [
+        "SUONO MELODIA, ACCORDI, ARPEGGIO, PAD, BASSO e KIT: lascia AUTO per i suoni del genere, oppure scegli tra 36 suoni, 7 bassi e 8 kit.",
+        "ENERGIA decide quanto e' pieno il beat, NOTE quanto e' fitta la melodia, TONO scuro o lucido; REVERB, DELAY e VOLUME regolano spazio e livello.",
+        "In MODIFICA scegli lo strumento: clic = nota nuova, trascina = sposta, bordo destro = durata, tasto destro = toglie.",
+        "FL accende il BPM del progetto, SEGUI FL fa partire il beat insieme al play di FL."
+      ],
+      "open": [
+        "Premi + sopra al Channel rack, scegli SNK Beat (SNK Projects) tra gli strumenti.",
+        "Si apre la finestra del plugin: scegli un genere e premi GENERA."
+      ],
+      "category": "creativo",
+      "new": true
     }
   ],
   "news": [
+    {
+      "date": "20 dicembre 2026",
+      "title": "Nuovo: SNK Beat, il beat completo in un clic",
+      "text": "Scegli genere, BPM, durata e suoni, premi GENERA: intro, strofa, ritornello, switch e outro con melodia, accordi, basso, batteria ed effetti. Lo ascolti nell'anteprima, lo cambi nel piano roll e lo trascini in FL in MIDI o in audio."
+    },
     {
       "date": "12 dicembre 2026",
       "title": "SNK Melody ora fa il beat completo",
